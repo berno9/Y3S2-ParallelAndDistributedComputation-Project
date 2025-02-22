@@ -54,7 +54,7 @@ void OnMult(int m_ar, int m_br)
 
 
     Time2 = clock();
-	sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
+	sprintf(st, "Time for normal multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
 	cout << st;
 
 	// display 10 elements of the result matrix tto verify correctness
@@ -105,7 +105,7 @@ void OnMultLine(int m_ar, int m_br)
     }
     
     Time2 = clock();
-    sprintf(st, "Time2: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
+    sprintf(st, "Time for line multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
     cout << st;
     
     // Display 10 elements of the result matrix to verify correctness
