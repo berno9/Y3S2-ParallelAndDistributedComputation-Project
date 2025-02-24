@@ -81,26 +81,30 @@ public class MatrixMultiplication {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        
+
         System.out.println("Choose an option:");
         System.out.println("1. Standard Multiplication (OnMult)");
         System.out.println("2. Line Multiplication (OnMultLine)");
         System.out.print("Selection: ");
-        
+
         int choice = scanner.nextInt();
-        
-        System.out.print("Enter matrix size: ");
-        int size = scanner.nextInt();
 
         if (choice == 1) {
-            onMult(size);
+            for (int i = 600; i <= 3000; i += 400) {  // Added step 400 as per assignment
+                System.out.printf("For size %03d\n", i);
+                onMult(i);
+            }
         } else if (choice == 2) {
-            onMultLine(size);
+            for (int i = 600; i <= 3000; i += 400) {  // Added step 400 as per assignment
+                System.out.printf("For size %03d\n", i);
+                onMultLine(i);
+            }
         } else {
             System.out.println("Invalid choice.");
         }
 
         scanner.close();
-    }
+    }   
+
 }
 

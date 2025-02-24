@@ -131,9 +131,14 @@ void OnMultBlock(int m_ar, int m_br, int bkSize)
 
 // for testing at home
 int main() {
-    int size = 1500;
-    OnMult(size, size);
-    OnMultLine(size, size);
+    for (int size = 600; size <= 3000; size += 400) {
+        cout << "For the first algorithm and for size " << size << ", it takes: \n";
+        OnMult(size, size);
+    }
+    for (int size = 600; size <= 3000; size += 400) {
+        cout << "For the second algorithm and for size " << size << ", it takes: \n";
+        OnMultLine(size, size);
+    }
     return 0;
 }
 
