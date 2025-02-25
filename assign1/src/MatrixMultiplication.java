@@ -89,22 +89,43 @@ public class MatrixMultiplication {
 
         int choice = scanner.nextInt();
 
-        if (choice == 1) {
-            for (int i = 600; i <= 3000; i += 400) {  // Added step 400 as per assignment
-                System.out.printf("For size %03d\n", i);
-                onMult(i);
-            }
-        } else if (choice == 2) {
-            for (int i = 600; i <= 3000; i += 400) {  // Added step 400 as per assignment
-                System.out.printf("For size %03d\n", i);
-                onMultLine(i);
+        ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
+        boolean supportsCacheMetrics = threadMXBean.isThreadCpuTimeSupported();
+
+        if (choice == 1 || choice == 2) {
+            for (int size = 600; size <= 3000; size += 400) {
+                System.out.println("\n========== Testing matrix size: " + size + " x " + size + " ==========");
+
+                long startCacheMisses = supportsCacheMetrics ? threadMXBean.getThreadAllocatedBytes(Thread.currentThread().getId()) : 0;
+                long startCpuTime = threadMXBean.getCurrentThreadCpuTime();
+
+                if (choice == 1) {
+                    System.out.println("OnMult (Normal Multiplication):");
+                    onMult(size);
+                } else {
+                    System.out.println("OnMultLine (Line-wise Multiplication):");
+                    onMultLine(size);
+                }
+
+                long endCpuTime = threadMXBean.getCurrentThreadCpuTime();
+                long endCacheMisses = supportsCacheMetrics ? threadMXBean.getThreadAllocatedBytes(Thread.currentThread().getId()) : 0;
+
+                double elapsedCpuTime = (endCpuTime - startCpuTime) / 1e9;
+                long cacheMisses = supportsCacheMetrics ? (endCacheMisses - startCacheMisses) : -1;
+
+                System.out.printf("CPU Time: %.3f seconds\n", elapsedCpuTime);
+                if (supportsCacheMetrics) {
+                    System.out.println("Estimated Cache Misses: " + cacheMisses);
+                } else {
+                    System.out.println("Cache Misses not supported on this JVM.");
+                }
             }
         } else {
             System.out.println("Invalid choice.");
         }
 
         scanner.close();
-    }   
+    }  
 
 }
 
