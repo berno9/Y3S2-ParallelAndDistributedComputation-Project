@@ -3,14 +3,42 @@
 #include <iomanip>
 #include <time.h>
 #include <cstdlib>
-//#include <papi.h>
+#include <papi.h>
+#include <fstream>
+#include <string>
 
 using namespace std;
 
 #define SYSTEMTIME clock_t
 
+void writeToFile(double result, const std::string& message, const std::string& filename) {
+    std::ofstream outFile(filename, std::ios::app); // Open in append mode
+
+    if (outFile.is_open()) {
+        outFile << message; 
+		if (result != -1) {
+			outFile << ": " << std::fixed << std::setprecision(3) << result << std::endl;
+		} else {
+			outFile << std::endl;
+		}
+        outFile.close();
+    } else {
+        std::cerr << "Error opening file!" << std::endl;
+    }
+}
+
+void clearFile(const std::string& filename) {
+    std::ofstream outFile(filename, std::ios::trunc); // Open in truncate mode
+    if (outFile.is_open()) {
+        outFile.close();
+        std::cout << "File '" << filename << "' has been cleared.\n";
+    } else {
+        std::cerr << "Error opening file!\n";
+    }
+}
+
  
-void OnMult(int m_ar, int m_br) 
+double OnMult(int m_ar, int m_br) 
 {
 	
 	SYSTEMTIME Time1, Time2;
@@ -58,22 +86,22 @@ void OnMult(int m_ar, int m_br)
 	cout << st;
 
 	// display 10 elements of the result matrix tto verify correctness
-	cout << "Result matrix: " << endl;
+	/*cout << "Result matrix: " << endl;
 	for(i=0; i<1; i++)
 	{	for(j=0; j<min(10,m_br); j++)
 			cout << phc[j] << " ";
 	}
-	cout << endl;
+	cout << endl;*/
 
     free(pha);
     free(phb);
     free(phc);
 	
-	
+	return double(Time2 - Time1);
 }
 
 // add code here for line x line matriz multiplication
-void OnMultLine(int m_ar, int m_br)
+double OnMultLine(int m_ar, int m_br)
 {
     SYSTEMTIME Time1, Time2;
     char st[100];
@@ -109,40 +137,30 @@ void OnMultLine(int m_ar, int m_br)
     cout << st;
     
     // Display 10 elements of the result matrix to verify correctness
-    cout << "Result matrix: " << endl;
+    /*cout << "Result matrix: " << endl;
     for (int i = 0; i < 1; i++) {
         for (int j = 0; j < min(10, m_br); j++)
             cout << phc[j] << " ";
     }
-    cout << endl;
+    cout << endl;*/
     
     free(pha);
     free(phb);
     free(phc);
+
+	return double(Time2 - Time1);
 }
 
 
 // add code here for block x block matriz multiplication
-void OnMultBlock(int m_ar, int m_br, int bkSize)
+double OnMultBlock(int m_ar, int m_br, int bkSize)
 {
-    
+    return -1;
     
 }
 
-// for testing at home
-int main() {
-    for (int size = 600; size <= 3000; size += 400) {
-        cout << "For the first algorithm and for size " << size << ", it takes: \n";
-        OnMult(size, size);
-    }
-    for (int size = 600; size <= 3000; size += 400) {
-        cout << "For the second algorithm and for size " << size << ", it takes: \n";
-        OnMultLine(size, size);
-    }
-    return 0;
-}
 
-/*void handle_error (int retval)
+void handle_error (int retval)
 {
   printf("PAPI error %d: %s\n", retval, PAPI_strerror(retval));
   exit(1);
@@ -164,6 +182,7 @@ void init_papi() {
 
 int main (int argc, char *argv[])
 {
+	clearFile("results_c++.txt");
 
 	char c;
 	int lin, col, blockSize;
@@ -200,28 +219,53 @@ int main (int argc, char *argv[])
 		cin >>op;
 		if (op == 0)
 			break;
-		printf("Dimensions: lins=cols ? ");
-   		cin >> lin;
-   		col = lin;
 
 
 		// Start counting
 		ret = PAPI_start(EventSet);
 		if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 
-		switch (op){
+		switch (op) {
 			case 1: 
-				OnMult(lin, col);
+				for (int col = 0; col <= 3000; col += 400) {
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					double sum = 0.0;
+					for (int i = 0; i < 50; i++) {
+						sum += OnMult(col, col);
+					}
+					writeToFile(sum / 50, "Multiplication average time: ", "results_c++.txt");
+				}
 				break;
 			case 2:
-				OnMultLine(lin, col);  
+				for (int col = 0; col <= 3000; col += 400) {
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					double sum = 0.0;
+					for (int i = 0; i < 50; i++) {
+						sum += OnMultLine(col, col);
+					}
+					writeToFile(sum / 50, "Line Multiplication average time: ", "results_c++.txt");
+				}
+				for (int col = 4096; col <= 10240; col += 2048) {
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					double sum = 0.0;
+					for (int i = 0; i < 50; i++) {
+						sum += OnMultLine(col, col);
+					}
+					writeToFile(sum / 50, "Line Multiplication average time: ", "results_c++.txt");
+				}
 				break;
 			case 3:
-				cout << "Block Size? ";
-				cin >> blockSize;
-				OnMultBlock(lin, col, blockSize);  
+				for (int blockSize = 128; blockSize <= 1024; blockSize += 128) {
+					for (int col = 4096; col <= 10240; col += 2048) {
+					writeToFile(-1, "For size " + std::to_string(col) + " and block size " + std::to_string(blockSize) + ": ", "results_c++.txt");
+					double sum = 0.0;
+					for (int i = 0; i < 50; i++) {
+						sum += OnMultBlock(col, col, blockSize);
+					}
+					writeToFile(sum / 50, "Block Multiplication average time: ", "results_c++.txt");
+					}
+				}
 				break;
-
 		}
 
   		ret = PAPI_stop(EventSet, values);
@@ -249,4 +293,4 @@ int main (int argc, char *argv[])
 	if ( ret != PAPI_OK )
 		std::cout << "FAIL destroy" << endl;
 
-}*/
+}
