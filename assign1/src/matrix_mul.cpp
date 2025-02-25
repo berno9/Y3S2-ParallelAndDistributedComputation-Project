@@ -194,6 +194,7 @@ void init_papi() {
 int main (int argc, char *argv[])
 {
 	clearFile("results_c++.txt");
+	int attempts = 50;
 
 	char c;
 	int lin, col, blockSize;
@@ -238,42 +239,42 @@ int main (int argc, char *argv[])
 
 		switch (op) {
 			case 1: 
-				for (int col = 0; col <= 3000; col += 400) {
+				for (int col = 600; col <= 3000; col += 400) {
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
 					double sum = 0.0;
-					for (int i = 0; i < 50; i++) {
+					for (int i = 0; i < attempts; i++) {
 						sum += OnMult(col, col);
 					}
-					writeToFile(sum / 50, "Multiplication average time: ", "results_c++.txt");
+					writeToFile(sum / attempts, "Multiplication average time: ", "results_c++.txt");
 				}
 				break;
 			case 2:
-				for (int col = 0; col <= 3000; col += 400) {
+				for (int col = 600; col <= 3000; col += 400) {
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
 					double sum = 0.0;
-					for (int i = 0; i < 50; i++) {
+					for (int i = 0; i < attempts; i++) {
 						sum += OnMultLine(col, col);
 					}
-					writeToFile(sum / 50, "Line Multiplication average time: ", "results_c++.txt");
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");
 				}
 				for (int col = 4096; col <= 10240; col += 2048) {
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
 					double sum = 0.0;
-					for (int i = 0; i < 50; i++) {
+					for (int i = 0; i < attempts; i++) {
 						sum += OnMultLine(col, col);
 					}
-					writeToFile(sum / 50, "Line Multiplication average time: ", "results_c++.txt");
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");
 				}
 				break;
 			case 3:
 				for (int blockSize = 128; blockSize <= 1024; blockSize += 128) {
 					for (int col = 4096; col <= 10240; col += 2048) {
-					writeToFile(-1, "For size " + std::to_string(col) + " and block size " + std::to_string(blockSize) + ": ", "results_c++.txt");
-					double sum = 0.0;
-					for (int i = 0; i < 50; i++) {
-						sum += OnMultBlock(col, col, blockSize);
-					}
-					writeToFile(sum / 50, "Block Multiplication average time: ", "results_c++.txt");
+						writeToFile(-1, "For size " + std::to_string(col) + " and block size " + std::to_string(blockSize) + ": ", "results_c++.txt");
+						double sum = 0.0;
+						for (int i = 0; i < attempts; i++) {
+							sum += OnMultBlock(col, col, blockSize);
+						}
+						writeToFile(sum / attempts, "Block Multiplication average time: ", "results_c++.txt");
 					}
 				}
 				break;
@@ -283,14 +284,12 @@ int main (int argc, char *argv[])
   		if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
   		//printf("L1 DCM: %lld \n",values[0]);
   		//printf("L2 DCM: %lld \n",values[1]);
-		writeToFileLL(values[0] / 50, "L1 DCM: ", "results_c++.txt");
-		writeToFileLL(values[1] / 50, "L1 DCM: ", "results_c++.txt");
+		writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+		writeToFileLL(values[1] / attempts, "L1 DCM: ", "results_c++.txt");
 
 		ret = PAPI_reset( EventSet );
 		if ( ret != PAPI_OK )
 			std::cout << "FAIL reset" << endl; 
-
-
 
 	}while (op != 0);
 

@@ -16,6 +16,13 @@ public class MatrixMultiplication {
         }
     }
 
+    public static void clearFile(String filename) {
+        try (FileWriter writer = new FileWriter(filename, false)) {  
+            // Nothing to write, just open the file to clear its contents
+        } catch (IOException e) {
+            System.err.println("Error clearing the file: " + e.getMessage());
+        }
+    }
     
     public static double onMult(int size) {
         double[][] A = new double[size][size];
@@ -46,7 +53,7 @@ public class MatrixMultiplication {
 
         long endTime = System.nanoTime(); // End time
         double elapsedTime = (endTime - startTime) / 1e9; // Convert to seconds
-        System.out.printf("Time: %.3f seconds\n", elapsedTime);
+        //System.out.printf("Time: %.3f seconds\n", elapsedTime);
 
         // Display first 10 elements
         /*System.out.println("Result matrix:");
@@ -85,7 +92,7 @@ public class MatrixMultiplication {
 
         long endTime = System.nanoTime(); // End time
         double elapsedTime = (endTime - startTime) / 1e9; // Convert to seconds
-        System.out.printf("Time: %.3f seconds\n", elapsedTime);
+        //System.out.printf("Time: %.3f seconds\n", elapsedTime);
 
         // Display first 10 elements
         /*System.out.println("Result matrix:");
@@ -97,6 +104,9 @@ public class MatrixMultiplication {
     }
 
     public static void main(String[] args) {
+        clearFile("results_java.txt");
+
+        int attempts = 10;
         Scanner scanner = new Scanner(System.in);
         int op = 1;
 
@@ -113,32 +123,32 @@ public class MatrixMultiplication {
 
             switch (op) {
                 case 1:
-                    for (int col = 0; col <= 3000; col += 400) {
+                    for (int col = 600; col <= 3000; col += 400) {
                         writeToFile(-1, "For size " + col + ": ", "results_java.txt");
                         double sum = 0.0;
-                        for (int i = 0; i < 50; i++) {
+                        for (int i = 0; i < attempts; i++) {
                             sum += onMult(col);
                         }
-                        writeToFile(sum / 50, "Multiplication average time: ", "results_java.txt");
+                        writeToFile(sum / attempts, "Multiplication average time: ", "results_java.txt");
                     }
                     break;
 
                 case 2:
-                    for (int col = 0; col <= 3000; col += 400) {
+                    for (int col = 600; col <= 3000; col += 400) {
                         writeToFile(-1, "For size " + col + ": ", "results_java.txt");
                         double sum = 0.0;
-                        for (int i = 0; i < 50; i++) {
+                        for (int i = 0; i < attempts; i++) {
                             sum += onMultLine(col);
                         }
-                        writeToFile(sum / 50, "Line Multiplication average time: ", "results_java.txt");
+                        writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
                     }
                     for (int col = 4096; col <= 10240; col += 2048) {
                         writeToFile(-1, "For size " + col + ": ", "results_java.txt");
                         double sum = 0.0;
-                        for (int i = 0; i < 50; i++) {
+                        for (int i = 0; i < attempts; i++) {
                             sum += onMultLine(col);
                         }
-                        writeToFile(sum / 50, "Line Multiplication average time: ", "results_java.txt");
+                        writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
                     }
                     break;
 
@@ -147,10 +157,10 @@ public class MatrixMultiplication {
                         for (int col = 4096; col <= 10240; col += 2048) {
                             writeToFile(-1, "For size " + col + " and block size " + blockSize + ": ", "results_java.txt");
                             double sum = 0.0;
-                            for (int i = 0; i < 50; i++) {
+                            for (int i = 0; i < attempts; i++) {
                                 //sum += OnMultBlock(col, col, blockSize);
                             }
-                            writeToFile(sum / 50, "Block Multiplication average time: ", "results_java.txt");
+                            writeToFile(sum / attempts, "Block Multiplication average time: ", "results_java.txt");
                         }
                     }
                     break;
