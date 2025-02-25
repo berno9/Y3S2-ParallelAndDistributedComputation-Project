@@ -1,10 +1,23 @@
-import java.lang.management.ManagementFactory;
-import java.lang.management.ThreadMXBean;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class MatrixMultiplication {
+
+    public static void writeToFile(double result, String message, String filename) {
+        try (FileWriter writer = new FileWriter(filename, true)) {  
+            if (result == -1) {
+                writer.write(message + "\n");  
+            } else {
+                writer.write(message + String.format("%.3f", result) + "\n"); 
+            }
+        } catch (IOException e) {
+            System.err.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
     
-    public static void onMult(int size) {
+    public static double onMult(int size) {
         double[][] A = new double[size][size];
         double[][] B = new double[size][size];
         double[][] C = new double[size][size];
@@ -36,14 +49,15 @@ public class MatrixMultiplication {
         System.out.printf("Time: %.3f seconds\n", elapsedTime);
 
         // Display first 10 elements
-        System.out.println("Result matrix:");
+        /*System.out.println("Result matrix:");
         for (int j = 0; j < Math.min(10, size); j++) {
             System.out.print(C[0][j] + " ");
         }
-        System.out.println();
+        System.out.println();*/
+        return elapsedTime;
     }
 
-    public static void onMultLine(int size) {
+    public static double onMultLine(int size) {
         double[][] A = new double[size][size];
         double[][] B = new double[size][size];
         double[][] C = new double[size][size];
@@ -74,60 +88,81 @@ public class MatrixMultiplication {
         System.out.printf("Time: %.3f seconds\n", elapsedTime);
 
         // Display first 10 elements
-        System.out.println("Result matrix:");
+        /*System.out.println("Result matrix:");
         for (int j = 0; j < Math.min(10, size); j++) {
             System.out.print(C[0][j] + " ");
         }
-        System.out.println();
+        System.out.println();*/
+        return elapsedTime;
     }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        int op = 1;
 
-        System.out.println("Choose an option:");
-        System.out.println("1. Standard Multiplication (OnMult)");
-        System.out.println("2. Line Multiplication (OnMultLine)");
-        System.out.print("Selection: ");
+        while (true) {
+            System.out.println("\n1. Multiplication");
+            System.out.println("2. Line Multiplication");
+            System.out.println("3. Block Multiplication");
+            System.out.print("Selection?: ");
+            op = scanner.nextInt();
 
-        int choice = scanner.nextInt();
-
-        ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
-        boolean supportsCacheMetrics = threadMXBean.isThreadCpuTimeSupported();
-
-        if (choice == 1 || choice == 2) {
-            for (int size = 600; size <= 3000; size += 400) {
-                System.out.println("\n========== Testing matrix size: " + size + " x " + size + " ==========");
-
-                long startCacheMisses = supportsCacheMetrics ? threadMXBean.getThreadAllocatedBytes(Thread.currentThread().getId()) : 0;
-                long startCpuTime = threadMXBean.getCurrentThreadCpuTime();
-
-                if (choice == 1) {
-                    System.out.println("OnMult (Normal Multiplication):");
-                    onMult(size);
-                } else {
-                    System.out.println("OnMultLine (Line-wise Multiplication):");
-                    onMultLine(size);
-                }
-
-                long endCpuTime = threadMXBean.getCurrentThreadCpuTime();
-                long endCacheMisses = supportsCacheMetrics ? threadMXBean.getThreadAllocatedBytes(Thread.currentThread().getId()) : 0;
-
-                double elapsedCpuTime = (endCpuTime - startCpuTime) / 1e9;
-                long cacheMisses = supportsCacheMetrics ? (endCacheMisses - startCacheMisses) : -1;
-
-                System.out.printf("CPU Time: %.3f seconds\n", elapsedCpuTime);
-                if (supportsCacheMetrics) {
-                    System.out.println("Estimated Cache Misses: " + cacheMisses);
-                } else {
-                    System.out.println("Cache Misses not supported on this JVM.");
-                }
+            if (op == 0) {
+                break;
             }
-        } else {
-            System.out.println("Invalid choice.");
+
+            switch (op) {
+                case 1:
+                    for (int col = 0; col <= 3000; col += 400) {
+                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
+                        double sum = 0.0;
+                        for (int i = 0; i < 50; i++) {
+                            sum += onMult(col);
+                        }
+                        writeToFile(sum / 50, "Multiplication average time: ", "results_java.txt");
+                    }
+                    break;
+
+                case 2:
+                    for (int col = 0; col <= 3000; col += 400) {
+                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
+                        double sum = 0.0;
+                        for (int i = 0; i < 50; i++) {
+                            sum += onMultLine(col);
+                        }
+                        writeToFile(sum / 50, "Line Multiplication average time: ", "results_java.txt");
+                    }
+                    for (int col = 4096; col <= 10240; col += 2048) {
+                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
+                        double sum = 0.0;
+                        for (int i = 0; i < 50; i++) {
+                            sum += onMultLine(col);
+                        }
+                        writeToFile(sum / 50, "Line Multiplication average time: ", "results_java.txt");
+                    }
+                    break;
+
+                case 3:
+                    for (int blockSize = 128; blockSize <= 1024; blockSize += 128) {
+                        for (int col = 4096; col <= 10240; col += 2048) {
+                            writeToFile(-1, "For size " + col + " and block size " + blockSize + ": ", "results_java.txt");
+                            double sum = 0.0;
+                            for (int i = 0; i < 50; i++) {
+                                //sum += OnMultBlock(col, col, blockSize);
+                            }
+                            writeToFile(sum / 50, "Block Multiplication average time: ", "results_java.txt");
+                        }
+                    }
+                    break;
+
+                default:
+                    System.out.println("Invalid selection.");
+                    break;
+            }
         }
 
         scanner.close();
-    }  
+    }
 
 }
 
