@@ -27,6 +27,17 @@ void writeToFile(double result, const std::string& message, const std::string& f
     }
 }
 
+void writeToFileLL(long long result, const std::string& message, const std::string& filename) {
+    std::ofstream outFile(filename, std::ios::app); // Open in append mode
+
+    if (outFile.is_open()) {
+        outFile << message << ": " << result << std::endl;
+        outFile.close();
+    } else {
+        std::cerr << "Error opening file!" << std::endl;
+    }
+}
+
 void clearFile(const std::string& filename) {
     std::ofstream outFile(filename, std::ios::trunc); // Open in truncate mode
     if (outFile.is_open()) {
@@ -270,8 +281,10 @@ int main (int argc, char *argv[])
 
   		ret = PAPI_stop(EventSet, values);
   		if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
-  		printf("L1 DCM: %lld \n",values[0]);
-  		printf("L2 DCM: %lld \n",values[1]);
+  		//printf("L1 DCM: %lld \n",values[0]);
+  		//printf("L2 DCM: %lld \n",values[1]);
+		writeToFileLL(values[0] / 50, "L1 DCM: ", "results_c++.txt");
+		writeToFileLL(values[1] / 50, "L1 DCM: ", "results_c++.txt");
 
 		ret = PAPI_reset( EventSet );
 		if ( ret != PAPI_OK )
