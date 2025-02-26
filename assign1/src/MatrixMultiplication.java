@@ -103,6 +103,53 @@ public class MatrixMultiplication {
         return elapsedTime;
     }
 
+    public static double onMultBlock(int size, int blockSize) {
+        double[][] A = new double[size][size];
+        double[][] B = new double[size][size];
+        double[][] C = new double[size][size];
+
+        // Initialize matrices
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < size; j++) {
+                A[i][j] = 1.0;
+                B[i][j] = i + 1;
+                C[i][j] = 0.0;
+            }
+        }
+
+        long startTime = System.nanoTime(); // Start time
+
+        // Block matrix multiplication
+        for (int bi = 0; bi < size; bi += blockSize) {
+            for (int bj = 0; bj < size; bj += blockSize) {
+                for (int bk = 0; bk < size; bk += blockSize) {
+                    for (int i = bi; i < Math.min(bi + blockSize, size); i++) {
+                        for (int j = bj; j < Math.min(bj + blockSize, size); j++) {
+                            double temp = 0.0;
+                            for (int k = bk; k < Math.min(bk + blockSize, size); k++) {
+                                temp += A[i][k] * B[k][j];
+                            }
+                            C[i][j] += temp;
+                        }
+                    }
+                }
+            }
+        }
+
+        long endTime = System.nanoTime(); // End time
+        double elapsedTime = (endTime - startTime) / 1e9; // Convert to seconds
+        System.out.printf("Time: %.3f seconds\n", elapsedTime);
+
+        // Display first 10 elements
+        /*System.out.println("Result matrix:");
+        for (int j = 0; j < Math.min(10, size); j++) {
+            System.out.print(C[0][j] + " ");
+        }
+        System.out.println();*/
+        return elapsedTime;
+    }
+
+
     public static void main(String[] args) {
         clearFile("results_java.txt");
 
