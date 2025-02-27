@@ -7,7 +7,7 @@ SOURCE_FILE="matrix_mul.cpp"
 EXECUTABLE="matrix_mul"
 
 # Compile the C++ program
-g++ $SOURCE_FILE -o $EXECUTABLE
+g++ -O2 -o $EXECUTABLE $SOURCE_FILE -lpapi
 
 # Check if compilation was successful
 if [ $? -eq 0 ]; then
