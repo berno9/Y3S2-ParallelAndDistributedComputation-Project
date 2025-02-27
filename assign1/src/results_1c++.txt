@@ -1,0 +1,16 @@
+For size 600: 
+Multiplication average time: : 0.189
+For size 1000: 
+Multiplication average time: : 1.121
+For size 1400: 
+Multiplication average time: : 3.273
+For size 1800: 
+Multiplication average time: : 19.012
+For size 2200: 
+Multiplication average time: : 39.685
+For size 2600: 
+Multiplication average time: : 68.958
+For size 3000: 
+Multiplication average time: : 116.864
+L1 DCM: : 112830740817
+L1 DCM: : 176992308546
