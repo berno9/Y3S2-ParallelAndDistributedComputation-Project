@@ -93,8 +93,8 @@ double OnMult(int m_ar, int m_br)
 
 
     Time2 = clock();
-	sprintf(st, "Time for normal multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
-	cout << st;
+	/*sprintf(st, "Time for normal multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
+	cout << st;*/
 
 	// display 10 elements of the result matrix tto verify correctness
 	/*cout << "Result matrix: " << endl;
@@ -108,7 +108,7 @@ double OnMult(int m_ar, int m_br)
     free(phb);
     free(phc);
 	
-	return double(Time2 - Time1);
+	return double(Time2 - Time1) / CLOCKS_PER_SEC;
 }
 
 // add code here for line x line matriz multiplication
@@ -144,8 +144,8 @@ double OnMultLine(int m_ar, int m_br)
     }
     
     Time2 = clock();
-    sprintf(st, "Time for line multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
-    cout << st;
+    /*sprintf(st, "Time for line multiplication: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
+    cout << st;*/
     
     // Display 10 elements of the result matrix to verify correctness
     /*cout << "Result matrix: " << endl;
@@ -159,7 +159,7 @@ double OnMultLine(int m_ar, int m_br)
     free(phb);
     free(phc);
 
-	return double(Time2 - Time1);
+	return double(Time2 - Time1) / CLOCKS_PER_SEC;
 }
 
 
@@ -203,8 +203,8 @@ double OnMultBlock(int m_ar, int m_br, int bkSize)
     }
     
     Time2 = clock();
-    sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
-    cout << st;
+    /*sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
+    cout << st;*7
     
     // Display 10 elements of the result matrix to verify correctness
     /*cout << "Result matrix: " << endl;
@@ -219,7 +219,7 @@ double OnMultBlock(int m_ar, int m_br, int bkSize)
     free(phb);
     free(phc);
 
-    return double(Time2 - Time1);
+    return double(Time2 - Time1) / CLOCKS_PER_SEC;
 }
 
 
@@ -246,7 +246,7 @@ void init_papi() {
 int main (int argc, char *argv[])
 {
 	clearFile("results_c++.txt");
-	int attempts = 50;
+	int attempts = 5;
 
 	char c;
 	int lin, col, blockSize;
