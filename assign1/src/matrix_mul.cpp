@@ -286,58 +286,90 @@ int main (int argc, char *argv[])
 
 
 		// Start counting
-		ret = PAPI_start(EventSet);
-		if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+		//ret = PAPI_start(EventSet);
+		//if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 
 		switch (op) {
 			case 1: 
 				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 					double sum = 0.0;
 					for (int i = 0; i < attempts; i++) {
 						sum += OnMult(col, col);
 					}
 					writeToFile(sum / attempts, "Multiplication average time: ", "results_c++.txt");
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_c++.txt");
 				}
 				break;
 			case 2:
 				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 					double sum = 0.0;
 					for (int i = 0; i < attempts; i++) {
 						sum += OnMultLine(col, col);
 					}
 					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_c++.txt");
 				}
 				for (int col = 4096; col <= 10240; col += 2048) {
+					values[0] = 0;
+					values[1] = 0;
 					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 					double sum = 0.0;
 					for (int i = 0; i < attempts; i++) {
 						sum += OnMultLine(col, col);
 					}
 					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_c++.txt");
 				}
 				break;
 			case 3:
 				for (int blockSize = 128; blockSize <= 1024; blockSize += 128) {
 					for (int col = 4096; col <= 10240; col += 2048) {
-						writeToFile(-1, "For size " + std::to_string(col) + " and block size " + std::to_string(blockSize) + ": ", "results_c++.txt");
+						values[0] = 0;
+						values[1] = 0;
+						writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_c++.txt");
+						ret = PAPI_start(EventSet);
+						if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
 						double sum = 0.0;
 						for (int i = 0; i < attempts; i++) {
 							sum += OnMultBlock(col, col, blockSize);
 						}
 						writeToFile(sum / attempts, "Block Multiplication average time: ", "results_c++.txt");
+						ret = PAPI_stop(EventSet, values);
+						if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+						writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+						writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_c++.txt");
 					}
 				}
 				break;
 		}
 
-  		ret = PAPI_stop(EventSet, values);
-  		if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+  		//ret = PAPI_stop(EventSet, values);
+  		//if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
   		//printf("L1 DCM: %lld \n",values[0]);
   		//printf("L2 DCM: %lld \n",values[1]);
-		writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
-		writeToFileLL(values[1] / attempts, "L1 DCM: ", "results_c++.txt");
+		//writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_c++.txt");
+		//writeToFileLL(values[1] / attempts, "L1 DCM: ", "results_c++.txt");
 
 		ret = PAPI_reset( EventSet );
 		if ( ret != PAPI_OK )
