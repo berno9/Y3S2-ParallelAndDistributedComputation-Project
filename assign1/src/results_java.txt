@@ -1,0 +1,61 @@
+For size 600: 
+Multiplication average time: 0.286
+For size 1000: 
+Multiplication average time: 2.178
+For size 1400: 
+Multiplication average time: 24.970
+For size 1800: 
+Multiplication average time: 70.293
+For size 2200: 
+Multiplication average time: 143.156
+For size 2600: 
+Multiplication average time: 276.286
+For size 3000: 
+Multiplication average time: 453.843
+For size 600: 
+Line Multiplication average time: 0.055
+For size 1000: 
+Line Multiplication average time: 0.321
+For size 1400: 
+Line Multiplication average time: 1.256
+For size 1800: 
+Line Multiplication average time: 2.495
+For size 2200: 
+Line Multiplication average time: 4.805
+For size 2600: 
+Line Multiplication average time: 7.830
+For size 3000: 
+Line Multiplication average time: 12.524
+For size 4096 and block size 128: 
+Block Multiplication average time: 95.983
+For size 6144 and block size 128: 
+Block Multiplication average time: 329.055
+For size 8192 and block size 128: 
+//
+For size 4096 and block size 256: 
+Block Multiplication average time: 118.508
+For size 6144 and block size 256: 
+Block Multiplication average time: 434.368
+For size 8192 and block size 256: 
+Block Multiplication average time: 2406.558
+For size 10240 and block size 256: 
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+For size 4096 and block size 512: 
+Block Multiplication average time: 300.793
+For size 6144 and block size 512: 
+Block Multiplication average time: 660.917
+For size 8192 and block size 512: 
+//
+For size 4096 and block size 640: 
+Block Multiplication average time: 94.192
+For size 6144 and block size 640: 
+Block Multiplication average time: 318.244
+For size 8192 and block size 640: 
+Block Multiplication average time: 846.493
+//
+For size 4096 and block size 768: 
+Block Multiplication average time: 96.762
+For size 6144 and block size 768: 
+Block Multiplication average time: 339.837
+For size 8192 and block size 768: 
+//

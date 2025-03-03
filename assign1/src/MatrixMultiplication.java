@@ -151,14 +151,14 @@ public class MatrixMultiplication {
 
 
     public static void main(String[] args) {
-        clearFile("results_java.txt");
+        //clearFile("results_java.txt");
 
-        int attempts = 10;
-        Scanner scanner = new Scanner(System.in);
-        int op = 1;
+        int attempts = 1;
+        //Scanner scanner = new Scanner(System.in);
+        //int op = 1;
 
-        while (true) {
-            System.out.println("\n1. Multiplication");
+        //while (true) {
+            /*System.out.println("\n1. Multiplication");
             System.out.println("2. Line Multiplication");
             System.out.println("3. Block Multiplication");
             System.out.print("Selection?: ");
@@ -166,60 +166,62 @@ public class MatrixMultiplication {
 
             if (op == 0) {
                 break;
-            }
+            }*/
 
-            switch (op) {
-                case 1:
-                    for (int col = 600; col <= 3000; col += 400) {
-                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
-                        double sum = 0.0;
-                        for (int i = 0; i < attempts; i++) {
-                            sum += onMult(col);
-                        }
-                        writeToFile(sum / attempts, "Multiplication average time: ", "results_java.txt");
-                    }
-                    break;
-
-                case 2:
-                    for (int col = 600; col <= 3000; col += 400) {
-                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
-                        double sum = 0.0;
-                        for (int i = 0; i < attempts; i++) {
-                            sum += onMultLine(col);
-                        }
-                        writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
-                    }
-                    for (int col = 4096; col <= 10240; col += 2048) {
-                        writeToFile(-1, "For size " + col + ": ", "results_java.txt");
-                        double sum = 0.0;
-                        for (int i = 0; i < attempts; i++) {
-                            sum += onMultLine(col);
-                        }
-                        writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
-                    }
-                    break;
-
-                case 3:
-                    for (int blockSize = 128; blockSize <= 1024; blockSize += 128) {
-                        for (int col = 4096; col <= 10240; col += 2048) {
-                            writeToFile(-1, "For size " + col + " and block size " + blockSize + ": ", "results_java.txt");
+            for (int op = 3; op <= 3; op++) {
+                switch (op) {
+                    case 1:
+                        for (int col = 600; col <= 3000; col += 400) {
+                            writeToFile(-1, "For size " + col + ": ", "results_java.txt");
                             double sum = 0.0;
                             for (int i = 0; i < attempts; i++) {
-                                //sum += OnMultBlock(col, col, blockSize);
+                                sum += onMult(col);
                             }
-                            writeToFile(sum / attempts, "Block Multiplication average time: ", "results_java.txt");
+                            writeToFile(sum / attempts, "Multiplication average time: ", "results_java.txt");
                         }
-                    }
-                    break;
+                        break;
 
-                default:
-                    System.out.println("Invalid selection.");
-                    break;
+                    case 2:
+                        for (int col = 600; col <= 3000; col += 400) {
+                            writeToFile(-1, "For size " + col + ": ", "results_java.txt");
+                            double sum = 0.0;
+                            for (int i = 0; i < attempts; i++) {
+                                sum += onMultLine(col);
+                            }
+                            writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
+                        }
+                        /*for (int col = 4096; col <= 10240; col += 2048) {
+                            writeToFile(-1, "For size " + col + ": ", "results_java.txt");
+                            double sum = 0.0;
+                            for (int i = 0; i < attempts; i++) {
+                                sum += onMultLine(col);
+                            }
+                            writeToFile(sum / attempts, "Line Multiplication average time: ", "results_java.txt");
+                        }*/
+                        break;
+
+                    case 3:
+                        for (int blockSize = 894; blockSize <= 1024; blockSize += 128) {
+                            for (int col = 4096; col <= 8192; col += 2048) {
+                                writeToFile(-1, "For size " + col + " and block size " + blockSize + ": ", "results_java.txt");
+                                double sum = 0.0;
+                                for (int i = 0; i < attempts; i++) {
+                                    sum += onMultBlock(col, blockSize);
+                                }
+                                writeToFile(sum / attempts, "Block Multiplication average time: ", "results_java.txt");
+                            }
+                        }
+                        break;
+
+                    default:
+                        System.out.println("Invalid selection.");
+                        break;
+                }
             }
         }
 
-        scanner.close();
-    }
+        //scanner.close();
+    //}
 
 }
 

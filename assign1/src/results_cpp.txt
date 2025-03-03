@@ -1,0 +1,67 @@
+For size 600: 
+Multiplication average time: : 0.189
+For size 1000: 
+Multiplication average time: : 1.121
+For size 1400: 
+Multiplication average time: : 3.273
+For size 1800: 
+Multiplication average time: : 19.012
+For size 2200: 
+Multiplication average time: : 39.685
+For size 2600: 
+Multiplication average time: : 68.958
+For size 3000: 
+Multiplication average time: : 116.864
+L1 DCM: : 112830740817
+L1 DCM: : 176992308546
+
+For size 600: 
+Line Multiplication average time: : 0.093
+L1 DCM: : 27108631
+L2 DCM: : 59219185
+For size 1000: 
+Line Multiplication average time: : 0.522
+L1 DCM: : 125729879
+L2 DCM: : 271636515
+For size 1400: 
+Line Multiplication average time: : 1.375
+L1 DCM: : 346139383
+L2 DCM: : 747682988
+For size 1800: 
+Line Multiplication average time: : 3.250
+L1 DCM: : 745616738
+L2 DCM: : 1510231755
+For size 2200: 
+Line Multiplication average time: : 6.423
+L1 DCM: : 2076189566
+L2 DCM: : 2666228263
+For size 2600: 
+Line Multiplication average time: : 12.445
+L1 DCM: : 4411545234
+L2 DCM: : 4248630440
+For size 3000: 
+Line Multiplication average time: : 16.408
+L1 DCM: : 6779258788
+L2 DCM: : 6625830609
+For size 4096: 
+Line Multiplication average time: : 41.731
+L1 DCM: : 17603920154
+L2 DCM: : 16600989203
+For size 6144: 
+Line Multiplication average time: : 140.015
+L1 DCM: : 59360491221
+L2 DCM: : 56179536591
+For size 8192: 
+//
+
+-----------For Block size 128
+For size 4096: 
+Block Multiplication average time: : 86.965
+L1 DCM: : 70076474213
+L2 DCM: : 122054718083
+For size 6144: 
+Block Multiplication average time: : 289.025
+L1 DCM: : 236435281215
+L2 DCM: : 400223841473
+For size 8192: 
+//
