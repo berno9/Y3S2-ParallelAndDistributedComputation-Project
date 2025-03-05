@@ -52,7 +52,14 @@ Line Multiplication average time: : 140.015
 L1 DCM: : 59360491221
 L2 DCM: : 56179536591
 For size 8192: 
-//
+Line Multiplication average time: : 325.450
+L1 DCM: : 140747524397
+L2 DCM: : 135300269271
+For size 10240: 
+Line Multiplication average time: : 639.759
+L1 DCM: : 274722356189
+L2 DCM: : 267345348865
+
 
 -----------For Block size 128
 For size 4096: 
