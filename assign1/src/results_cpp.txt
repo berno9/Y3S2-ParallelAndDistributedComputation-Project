@@ -81,3 +81,16 @@ For size 6144:
 Block Multiplication average time: : 291.432
 L1 DCM: : 234483924254
 L2 DCM: : 382500624588
+-----------For Block size 512
+For size 4096: 
+Block Multiplication average time: : 272.255
+L1 DCM: : 74085052113
+L2 DCM: : 96384321196
+For size 6144: 
+Block Multiplication average time: : 283.846
+L1 DCM: : 233500137419
+L2 DCM: : 401574367803
+For size 8192: 
+Block Multiplication average time: : 4513.927
+L1 DCM: : 553940705827
+L2 DCM: : 604572896419
