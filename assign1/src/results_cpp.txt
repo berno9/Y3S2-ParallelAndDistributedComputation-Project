@@ -94,3 +94,377 @@ For size 8192:
 Block Multiplication average time: : 4513.927
 L1 DCM: : 553940705827
 L2 DCM: : 604572896419
+
+-- omp 4 threads first case
+For size 600: 
+Elapsed time: : 0.049
+MFlops: : 8784
+L1 DCM: : 12243451
+L2 DCM: : 2013159
+For size 1000: 
+Elapsed time: : 0.312
+MFlops: : 6412
+L1 DCM: : 61408140
+L2 DCM: : 13770204
+For size 1400: 
+Elapsed time: : 1.072
+MFlops: : 5121
+L1 DCM: : 175158401
+L2 DCM: : 66997172
+For size 1800: 
+Elapsed time: : 4.486
+MFlops: : 2600
+L1 DCM: : 454488037
+L2 DCM: : 385275601
+For size 2200: 
+Elapsed time: : 9.569
+MFlops: : 2225
+L1 DCM: : 883296972
+L2 DCM: : 1152911904
+For size 2600: 
+Elapsed time: : 17.598
+MFlops: : 1997
+L1 DCM: : 1544036703
+L2 DCM: : 2690564303
+For size 3000: 
+Elapsed time: : 30.521
+MFlops: : 1769
+L1 DCM: : 2516711732
+L2 DCM: : 4969995149
+
+For size 600: 
+Elapsed time: : 0.028
+MFlops: : 15210
+L1 DCM: : 1357982
+L2 DCM: : 2848062
+For size 1000: 
+Elapsed time: : 0.139
+MFlops: : 14421
+L1 DCM: : 6285213
+L2 DCM: : 12935597
+For size 1400: 
+Elapsed time: : 0.417
+MFlops: : 13161
+L1 DCM: : 17304142
+L2 DCM: : 34007882
+For size 1800: 
+Elapsed time: : 1.202
+MFlops: : 9706
+L1 DCM: : 37280678
+L2 DCM: : 68241147
+For size 2200: 
+Elapsed time: : 1.806
+MFlops: : 11792
+L1 DCM: : 103658550
+L2 DCM: : 127650642
+For size 2600: 
+Elapsed time: : 2.826
+MFlops: : 12437
+L1 DCM: : 220601043
+L2 DCM: : 213709568
+For size 3000: 
+Elapsed time: : 4.330
+MFlops: : 12470
+L1 DCM: : 338993627
+L2 DCM: : 327900049
+For size 4096: 
+Elapsed time: : 11.094
+MFlops: : 12388
+L1 DCM: : 878668609
+L2 DCM: : 838585386
+For size 6144: 
+Elapsed time: : 37.144
+MFlops: : 12488
+L1 DCM: : 2964945514
+L2 DCM: : 2829317780
+For size 8192: 
+Elapsed time: : 88.734
+MFlops: : 12391
+L1 DCM: : 7028490927
+L2 DCM: : 6764502155
+For size 10240: 
+Elapsed time: : 173.978
+MFlops: : 12343
+L1 DCM: : 13724498966
+L2 DCM: : 13358984159
+
+
+--omp 4 threads second case
+For size 600: 
+Elapsed time: : 0.102
+MFlops: : 4235
+L1 DCM: : 1680289
+L2 DCM: : 3217119
+For size 1000: 
+Elapsed time: : 0.412
+MFlops: : 4853
+L1 DCM: : 7187313
+L2 DCM: : 12352941
+For size 1400: 
+Elapsed time: : 1.980
+MFlops: : 2771
+L1 DCM: : 22269749
+L2 DCM: : 27380914
+For size 1800: 
+Elapsed time: : 3.814
+MFlops: : 3058
+L1 DCM: : 108041114
+L2 DCM: : 54704780
+For size 2200: 
+Elapsed time: : 8.234
+MFlops: : 2586
+L1 DCM: : 600274641
+L2 DCM: : 99851899
+For size 2600: 
+Elapsed time: : 14.501
+MFlops: : 2424
+L1 DCM: : 1055274374
+L2 DCM: : 164777139
+For size 3000: 
+Elapsed time: : 21.737
+MFlops: : 2484
+L1 DCM: : 1562665546
+L2 DCM: : 246367443
+
+For size 600: 
+Elapsed time: : 0.120
+MFlops: : 3593
+L1 DCM: : 2228386
+L2 DCM: : 7885342
+For size 1000: 
+Elapsed time: : 0.414
+MFlops: : 4828
+L1 DCM: : 9073466
+L2 DCM: : 27566758
+For size 1400: 
+Elapsed time: : 1.371
+MFlops: : 4003
+L1 DCM: : 21784302
+L2 DCM: : 55095271
+For size 1800: 
+Elapsed time: : 2.604
+MFlops: : 4478
+L1 DCM: : 44876543
+L2 DCM: : 107872229
+For size 2200: 
+Elapsed time: : 5.015
+MFlops: : 4246
+L1 DCM: : 76957637
+L2 DCM: : 165100663
+For size 2600: 
+Elapsed time: : 8.417
+MFlops: : 4176
+L1 DCM: : 126897652
+L2 DCM: : 262808019
+For size 3000: 
+Elapsed time: : 12.869
+MFlops: : 4196
+L1 DCM: : 188222191
+L2 DCM: : 367807653
+For size 4096: 
+Elapsed time: : 32.984
+MFlops: : 4166
+L1 DCM: : 461075212
+L2 DCM: : 927770395
+For size 6144: 
+Elapsed time: : 111.281
+MFlops: : 4168
+L1 DCM: : 1545471433
+L2 DCM: : 2757906535
+For size 8192: 
+Elapsed time: : 256.634
+MFlops: : 4284
+L1 DCM: : 4005695232
+L2 DCM: : 6498371785
+For size 10240: 
+Elapsed time: : 501.934
+MFlops: : 4278
+L1 DCM: : 13638407492
+L2 DCM: : 12049320469
+
+--omp 8 threads first case
+For size 600: 
+Elapsed time: : 0.034
+MFlops: : 12708
+L1 DCM: : 6121894
+L2 DCM: : 995979
+For size 1000: 
+Elapsed time: : 0.146
+MFlops: : 13658
+L1 DCM: : 30679108
+L2 DCM: : 6763513
+For size 1400: 
+Elapsed time: : 0.467
+MFlops: : 11760
+L1 DCM: : 87259907
+L2 DCM: : 37089915
+For size 1800: 
+Elapsed time: : 2.520
+MFlops: : 4628
+L1 DCM: : 227415330
+L2 DCM: : 220380095
+For size 2200: 
+Elapsed time: : 4.992
+MFlops: : 4265
+L1 DCM: : 440724200
+L2 DCM: : 623535641
+For size 2600: 
+Elapsed time: : 9.256
+MFlops: : 3797
+L1 DCM: : 772391816
+L2 DCM: : 1307471633
+For size 3000: 
+Elapsed time: : 15.584
+MFlops: : 3465
+L1 DCM: : 1258401881
+L2 DCM: : 2468408436
+
+For size 600: 
+Elapsed time: : 0.017
+MFlops: : 25456
+L1 DCM: : 679626
+L2 DCM: : 1435967
+For size 1000: 
+Elapsed time: : 0.077
+MFlops: : 25889
+L1 DCM: : 3143253
+L2 DCM: : 6513808
+For size 1400: 
+Elapsed time: : 0.229
+MFlops: : 23931
+L1 DCM: : 8654009
+L2 DCM: : 17269904
+For size 1800: 
+Elapsed time: : 0.834
+MFlops: : 13985
+L1 DCM: : 18663951
+L2 DCM: : 33879180
+For size 2200: 
+Elapsed time: : 1.463
+MFlops: : 14555
+L1 DCM: : 51795422
+L2 DCM: : 63336156
+For size 2600: 
+Elapsed time: : 1.752
+MFlops: : 20067
+L1 DCM: : 110309523
+L2 DCM: : 107525726
+For size 3000: 
+Elapsed time: : 2.765
+MFlops: : 19533
+L1 DCM: : 169537894
+L2 DCM: : 166217323
+For size 4096: 
+Elapsed time: : 7.842
+MFlops: : 17526
+L1 DCM: : 438749849
+L2 DCM: : 413488141
+For size 6144: 
+Elapsed time: : 29.567
+MFlops: : 15688
+L1 DCM: : 1481363676
+L2 DCM: : 1397675054
+For size 8192: 
+Elapsed time: : 88.676
+MFlops: : 12399
+L1 DCM: : 3504540420
+L2 DCM: : 3153698048
+For size 10240: 
+Elapsed time: : 176.323
+MFlops: : 12179
+L1 DCM: : 6841056407
+L2 DCM: : 6205307024
+
+--omp 8 threads second case
+For size 600: 
+Elapsed time: : 0.176
+MFlops: : 2448
+L1 DCM: : 1233369
+L2 DCM: : 3428944
+For size 1000: 
+Elapsed time: : 0.475
+MFlops: : 4211
+L1 DCM: : 4339013
+L2 DCM: : 10338377
+For size 1400: 
+Elapsed time: : 2.218
+MFlops: : 2474
+L1 DCM: : 11054452
+L2 DCM: : 22316266
+For size 1800: 
+Elapsed time: : 4.288
+MFlops: : 2719
+L1 DCM: : 22623303
+L2 DCM: : 40844393
+For size 2200: 
+Elapsed time: : 8.753
+MFlops: : 2433
+L1 DCM: : 41561498
+L2 DCM: : 68043431
+For size 2600: 
+Elapsed time: : 13.036
+MFlops: : 2696
+L1 DCM: : 77581406
+L2 DCM: : 106131350
+For size 3000: 
+Elapsed time: : 20.389
+MFlops: : 2648
+L1 DCM: : 118031189
+L2 DCM: : 153467199
+
+For size 600: 
+Elapsed time: : 0.233
+MFlops: : 1853
+L1 DCM: : 1871485
+L2 DCM: : 7521811
+For size 1000: 
+Elapsed time: : 0.754
+MFlops: : 2651
+L1 DCM: : 6465330
+L2 DCM: : 24492689
+For size 1400: 
+Elapsed time: : 1.709
+MFlops: : 3211
+L1 DCM: : 15285041
+L2 DCM: : 49668812
+For size 1800: 
+Elapsed time: : 3.201
+MFlops: : 3643
+L1 DCM: : 29067360
+L2 DCM: : 78721226
+For size 2200: 
+Elapsed time: : 5.934
+MFlops: : 3589
+L1 DCM: : 49606655
+L2 DCM: : 124960713
+For size 2600: 
+Elapsed time: : 9.307
+MFlops: : 3776
+L1 DCM: : 76763039
+L2 DCM: : 180199564
+For size 3000: 
+Elapsed time: : 14.119
+MFlops: : 3824
+L1 DCM: : 114594323
+L2 DCM: : 257206311
+For size 4096: 
+Elapsed time: : 51.899
+MFlops: : 2648
+L1 DCM: : 255389990
+L2 DCM: : 517097109
+For size 6144: 
+Elapsed time: : 110.005
+MFlops: : 4216
+L1 DCM: : 845280505
+L2 DCM: : 1643712714
+For size 8192: 
+Elapsed time: : 260.185
+MFlops: : 4225
+L1 DCM: : 1894800837
+L2 DCM: : 3204609927
+For size 10240: 
+Elapsed time: : 501.919
+MFlops: : 4278
+L1 DCM: : 3710956362
+L2 DCM: : 6036755548
+
