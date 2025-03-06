@@ -225,10 +225,10 @@ double OnMultBlock(int m_ar, int m_br, int bkSize)
 
 /////////
 
-void OnMult(int m_ar, int m_br)
+void OnMultParallel(int m_ar, int m_br)
 {
-    SYSTEMTIME Time1, Time2;
-    char st[100];
+    //SYSTEMTIME Time1, Time2;
+    //char st[100];
     double *pha, *phb, *phc;
     
     pha = (double *)malloc((m_ar * m_ar) * sizeof(double));
@@ -244,8 +244,101 @@ void OnMult(int m_ar, int m_br)
         for (int j = 0; j < m_br; j++)
             phb[i * m_br + j] = (double)(i + 1);
     
-    Time1 = clock();
+    double start = omp_get_wtime();
+
+    #pragma omp parallel 
+    for (int i = 0; i < m_ar; i++) {
+        for (int j = 0; j < m_br; j++) {
+            double temp = 0;
+            #pragma omp for
+            for (int k = 0; k < m_ar; k++) {
+                temp += pha[i * m_ar + k] * phb[k * m_br + j];
+            }
+            phc[i * m_ar + j] = temp;
+        }
+    }
     
+    
+    double end = omp_get_wtime();
+    double elapsedTime = end - start;
+    long long flops = 2LL * m_ar * m_ar * m_ar;
+    double mFlops = (flops / elapsedTime) / 1e6;
+
+    writeToFile(elapsedTime, "Elapsed time: ", "results_cpp.txt");
+    writeToFileLL(mFlops, "MFlops: ", "results_cpp.txt");
+
+    free(pha);
+    free(phb);
+    free(phc);
+
+}
+
+void OnMultLineParallel(int m_ar, int m_br)
+{
+    //SYSTEMTIME Time1, Time2;
+    //char st[100];
+    double *pha, *phb, *phc;
+    
+    pha = (double *)malloc((m_ar * m_ar) * sizeof(double));
+    phb = (double *)malloc((m_ar * m_ar) * sizeof(double));
+    phc = (double *)malloc((m_ar * m_ar) * sizeof(double));
+
+    // Initialize matrices
+    for (int i = 0; i < m_ar; i++)
+        for (int j = 0; j < m_ar; j++)
+            pha[i * m_ar + j] = 1.0;
+    
+    for (int i = 0; i < m_br; i++)
+        for (int j = 0; j < m_br; j++)
+            phb[i * m_br + j] = (double)(i + 1);
+    
+    double start = omp_get_wtime();
+
+    #pragma omp parallel 
+    for (int i = 0; i < m_ar; i++) {
+        for (int k = 0; k < m_br; k++) {
+            double elem = pha[i * m_ar + k];
+            #pragma omp for
+            for (int j = 0; j < m_br; j++) {
+                phc[i * m_ar + j] += elem * phb[k * m_br + j];
+            }
+        }
+    }
+    
+    double end = omp_get_wtime();
+    double elapsedTime = end - start;
+    long long flops = 2LL * m_ar * m_ar * m_ar;
+    double mFlops = (flops / elapsedTime) / 1e6;
+
+    writeToFile(elapsedTime, "Elapsed time: ", "results_cpp.txt");
+    writeToFileLL(mFlops, "MFlops: ", "results_cpp.txt");
+    
+    free(pha);
+    free(phb);
+    free(phc);
+}
+
+void OnMultParallel1(int m_ar, int m_br)
+{
+    //SYSTEMTIME Time1, Time2;
+    //char st[100];
+    double *pha, *phb, *phc;
+    
+    pha = (double *)malloc((m_ar * m_ar) * sizeof(double));
+    phb = (double *)malloc((m_ar * m_ar) * sizeof(double));
+    phc = (double *)malloc((m_ar * m_ar) * sizeof(double));
+
+    // Initialize matrices
+    for (int i = 0; i < m_ar; i++)
+        for (int j = 0; j < m_ar; j++)
+            pha[i * m_ar + j] = 1.0;
+    
+    for (int i = 0; i < m_br; i++)
+        for (int j = 0; j < m_br; j++)
+            phb[i * m_br + j] = (double)(i + 1);
+    
+    double start = omp_get_wtime();
+
     // Parallelized standard matrix multiplication
     #pragma omp parallel for collapse(2)
     for (int i = 0; i < m_ar; i++) {
@@ -258,28 +351,24 @@ void OnMult(int m_ar, int m_br)
         }
     }
     
-    Time2 = clock();
-    sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
-    cout << st;
-    
-    // Display 10 elements of the result matrix to verify correctness
-    cout << "Result matrix: " << endl;
-    for (int i = 0; i < 1; i++) {
-        for (int j = 0; j < min(10, m_br); j++) {
-            cout << phc[j] << " ";
-        }
-    }
-    cout << endl;
-    
+    double end = omp_get_wtime();
+    double elapsedTime = end - start;
+    long long flops = 2LL * m_ar * m_ar * m_ar;
+    double mFlops = (flops / elapsedTime) / 1e6;
+
+    writeToFile(elapsedTime, "Elapsed time: ", "results_cpp.txt");
+    writeToFileLL(mFlops, "MFlops: ", "results_cpp.txt");
+
     free(pha);
     free(phb);
     free(phc);
+
 }
 
-void OnMultLine(int m_ar, int m_br)
+void OnMultLineParallel1(int m_ar, int m_br)
 {
-    SYSTEMTIME Time1, Time2;
-    char st[100];
+    //SYSTEMTIME Time1, Time2;
+    //char st[100];
     double *pha, *phb, *phc;
     
     pha = (double *)malloc((m_ar * m_ar) * sizeof(double));
@@ -295,7 +384,7 @@ void OnMultLine(int m_ar, int m_br)
         for (int j = 0; j < m_br; j++)
             phb[i * m_br + j] = (double)(i + 1);
     
-    Time1 = clock();
+    double start = omp_get_wtime();
     
     // Line-by-line multiplication
     #pragma omp parallel for
@@ -308,18 +397,13 @@ void OnMultLine(int m_ar, int m_br)
         }
     }
     
-    Time2 = clock();
-    sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
-    cout << st;
-    
-    // Display 10 elements of the result matrix to verify correctness
-    cout << "Result matrix: " << endl;
-    for (int i = 0; i < 1; i++) {
-        for (int j = 0; j < min(10, m_br); j++) {
-            cout << phc[j] << " ";
-        }
-    }
-    cout << endl;
+    double end = omp_get_wtime();
+    double elapsedTime = end - start;
+    long long flops = 2LL * m_ar * m_ar * m_ar;
+    double mFlops = (flops / elapsedTime) / 1e6;
+
+    writeToFile(elapsedTime, "Elapsed time: ", "results_cpp.txt");
+    writeToFileLL(mFlops, "MFlops: ", "results_cpp.txt");
     
     free(pha);
     free(phb);
@@ -350,7 +434,8 @@ void init_papi() {
 
 int main (int argc, char *argv[])
 {
-	clearFile("results_c++.txt");
+	//clearFile("results_c++.txt");
+    clearFile("results_cpp.txt");
 	int attempts = 5;
 
 	char c;
@@ -360,7 +445,9 @@ int main (int argc, char *argv[])
 	int EventSet = PAPI_NULL;
   	long long values[2];
   	int ret;
-	
+
+    int num_threads = 8;
+    omp_set_num_threads(num_threads);
 
 	ret = PAPI_library_init( PAPI_VER_CURRENT );
 	if ( ret != PAPI_VER_CURRENT )
@@ -384,6 +471,10 @@ int main (int argc, char *argv[])
 		cout << endl << "1. Multiplication" << endl;
 		cout << "2. Line Multiplication" << endl;
 		cout << "3. Block Multiplication" << endl;
+        cout << "4. Parallel Multiplication" << endl;
+		cout << "5. Parallel Line Multiplication" << endl;
+        cout << "6. Parallel Multiplication 2" << endl;
+		cout << "7. Parallel Line Multiplication 2" << endl;
 		cout << "Selection?: ";
 		cin >>op;
 		if (op == 0)
@@ -467,6 +558,118 @@ int main (int argc, char *argv[])
 					}
 				}
 				break;
+
+            case 4: 
+				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultParallel(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Multiplication average time: ", "results_c++.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				break;
+			case 5:
+				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultLineParallel(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultLineParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				for (int col = 4096; col <= 10240; col += 2048) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultLineParallel(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultLineParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_cpp.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				break;    
+            
+            case 6: 
+				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultParallel1(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Multiplication average time: ", "results_c++.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				break;
+			case 7:
+				for (int col = 600; col <= 3000; col += 400) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultLineParallel1(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultLineParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_c++.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				for (int col = 4096; col <= 10240; col += 2048) {
+					values[0] = 0;
+					values[1] = 0;
+					writeToFile(-1, "For size " + std::to_string(col) + ": ", "results_cpp.txt");
+					ret = PAPI_start(EventSet);
+					if (ret != PAPI_OK) cout << "ERROR: Start PAPI" << endl;
+                    OnMultLineParallel1(col, col);
+					/*double sum = 0.0;
+					for (int i = 0; i < attempts; i++) {
+						sum += OnMultLineParallel(col, col);
+					}
+					writeToFile(sum / attempts, "Line Multiplication average time: ", "results_cpp.txt");*/
+					ret = PAPI_stop(EventSet, values);
+					if (ret != PAPI_OK) cout << "ERROR: Stop PAPI" << endl;
+					writeToFileLL(values[0] / attempts, "L1 DCM: ", "results_cpp.txt");
+					writeToFileLL(values[1] / attempts, "L2 DCM: ", "results_cpp.txt");
+				}
+				break; 
 		}
 
   		//ret = PAPI_stop(EventSet, values);
