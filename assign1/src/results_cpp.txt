@@ -12,8 +12,37 @@ For size 2600:
 Multiplication average time: : 68.958
 For size 3000: 
 Multiplication average time: : 116.864
+
 L1 DCM: : 112830740817
 L1 DCM: : 176992308546
+For size 600: 
+Multiplication average time: : 0.196
+L1 DCM: : 244729211
+L2 DCM: : 39212352
+For size 1000: 
+Multiplication average time: : 1.147
+L1 DCM: : 1216913954
+L2 DCM: : 223014898
+For size 1400: 
+Multiplication average time: : 4.181
+L1 DCM: : 3416533569
+L2 DCM: : 882606223
+For size 1800: 
+Multiplication average time: : 18.914
+L1 DCM: : 9084461760
+L2 DCM: : 6719081815
+For size 2200: 
+Multiplication average time: : 39.392
+L1 DCM: : 17629946606
+L2 DCM: : 22570829747
+For size 2600: 
+Multiplication average time: : 69.404
+L1 DCM: : 30883043724
+L2 DCM: : 50398185658
+For size 3000: 
+Multiplication average time: : 116.311
+L1 DCM: : 50300041308
+L2 DCM: : 94220799976
 
 For size 600: 
 Line Multiplication average time: : 0.093
