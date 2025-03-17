@@ -72,39 +72,47 @@ For size 10240:
 Average elapsed time: : 639.759
 L1 DCM: : 274722356189
 L2 DCM: : 267345348865
----- For Block size 128
+
+--
 For size 4096: 
-Average elapsed time: : 86.965
-L1 DCM: : 70076474213
-L2 DCM: : 122054718083
+Block Multiplication average time: : 36.884
+L1 DCM: : 9598321220
+L2 DCM: : 33140029399
+For size 4096: 
+Block Multiplication average time: : 33.262
+L1 DCM: : 9111020410
+L2 DCM: : 23520789885
+For size 4096: 
+Block Multiplication average time: : 41.472
+L1 DCM: : 8788800671
+L2 DCM: : 19096317196
+--
 For size 6144: 
-Average elapsed time: : 289.025
-L1 DCM: : 236435281215
-L2 DCM: : 400223841473
+Block Multiplication average time: : 121.286
+L1 DCM: : 32993259522
+L2 DCM: : 113393458393
+For size 6144: 
+Block Multiplication average time: : 112.258
+L1 DCM: : 30755753311
+L2 DCM: : 77878260450
+For size 6144: 
+Block Multiplication average time: : 110.416
+L1 DCM: : 29641865938
+L2 DCM: : 66693748652
+--
 For size 8192: 
-//
-----For Block size 256
-For size 4096: 
-Average elapsed time: : 86.304
-L1 DCM: : 69487617657
-L2 DCM: : 125520513201
-For size 6144: 
-Average elapsed time: : 291.432
-L1 DCM: : 234483924254
-L2 DCM: : 382500624588
-----For Block size 512
-For size 4096: 
-Average elapsed time: : 272.255
-L1 DCM: : 74085052113
-L2 DCM: : 96384321196
-For size 6144: 
-Average elapsed time: : 283.846
-L1 DCM: : 233500137419
-L2 DCM: : 401574367803
+Block Multiplication average time: : 286.083
+L1 DCM: : 77271195599
+L2 DCM: : 261569699724
 For size 8192: 
-Average elapsed time: : 4513.927
-L1 DCM: : 553940705827
-L2 DCM: : 604572896419
+Block Multiplication average time: : 428.909
+L1 DCM: : 71951415760
+L2 DCM: : 166455079740
+For size 8192: 
+Block Multiplication average time: : 341.298
+L1 DCM: : 70268191151
+L2 DCM: : 137248986803
+--
 
 --omp 4 threads first case Normal Multiplication
 For size 600: 
