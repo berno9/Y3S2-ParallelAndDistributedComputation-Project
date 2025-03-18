@@ -574,3 +574,198 @@ Size: 4096, Speedup: 34.72, Efficiency: 433.97%
 Size: 6144, Speedup: 9.60, Efficiency: 120.00%
 Size: 8192, Speedup: 50.90, Efficiency: 636.29%
 Size: 10240, Speedup: 3.63, Efficiency: 45.35%
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+For size 600: 
+Elapsed time: : 0.231
+MFlops: : 1872
+L1 DCM: : 2978196
+L2 DCM: : 3261085
+For size 1000: 
+Elapsed time: : 0.800
+MFlops: : 2500
+L1 DCM: : 10794786
+L2 DCM: : 13280555
+For size 1400: 
+Elapsed time: : 2.045
+MFlops: : 2683
+L1 DCM: : 27716929
+L2 DCM: : 32000249
+For size 1800: 
+Elapsed time: : 4.472
+MFlops: : 2607
+L1 DCM: : 56891310
+L2 DCM: : 63729804
+For size 2200: 
+Elapsed time: : 8.511
+MFlops: : 2502
+L1 DCM: : 100058760
+L2 DCM: : 110508449
+For size 2600: 
+Elapsed time: : 14.466
+MFlops: : 2429
+L1 DCM: : 194439577
+L2 DCM: : 177547824
+For size 3000: 
+Elapsed time: : 24.188
+MFlops: : 2232
+L1 DCM: : 335016853
+L2 DCM: : 267698353
+For size 600: 
+Elapsed time: : 0.308
+MFlops: : 1404
+L1 DCM: : 5009427
+L2 DCM: : 15348393
+For size 1000: 
+Elapsed time: : 0.874
+MFlops: : 2287
+L1 DCM: : 17191748
+L2 DCM: : 54234291
+For size 1400: 
+Elapsed time: : 1.630
+MFlops: : 3367
+L1 DCM: : 37058636
+L2 DCM: : 108584181
+For size 1800: 
+Elapsed time: : 3.410
+MFlops: : 3420
+L1 DCM: : 78667380
+L2 DCM: : 169376656
+For size 2200: 
+Elapsed time: : 5.793
+MFlops: : 3676
+L1 DCM: : 95565541
+L2 DCM: : 147318046
+For size 2600: 
+Elapsed time: : 9.598
+MFlops: : 3662
+L1 DCM: : 206992226
+L2 DCM: : 328476707
+For size 3000: 
+Elapsed time: : 14.188
+MFlops: : 3806
+L1 DCM: : 301813742
+L2 DCM: : 467527001
+For size 4096: 
+Elapsed time: : 33.137
+MFlops: : 4147
+L1 DCM: : 702746599
+L2 DCM: : 1290232336
+For size 6144: 
+Elapsed time: : 103.668
+MFlops: : 4474
+L1 DCM: : 2059586231
+L2 DCM: : 3311495386
+For size 8192: 
+Elapsed time: : 255.135
+MFlops: : 4309
+L1 DCM: : 4889085948
+L2 DCM: : 8441445733
+For size 10240: 
+Elapsed time: : 449.931
+MFlops: : 4772
+L1 DCM: : 9955201181
+L2 DCM: : 14544402940
+For size 600: 
+Elapsed time: : 0.026
+MFlops: : 16721
+L1 DCM: : 10467958
+L2 DCM: : 1470068
+
+For size 1000: 
+Elapsed time: : 0.430
+MFlops: : 4648
+L1 DCM: : 79352993
+L2 DCM: : 20851792
+For size 1400: 
+Elapsed time: : 1.474
+MFlops: : 3723
+L1 DCM: : 199266809
+L2 DCM: : 85765708
+For size 1800: 
+Elapsed time: : 3.359
+MFlops: : 3472
+L1 DCM: : 400344903
+L2 DCM: : 203995294
+For size 2200: 
+Elapsed time: : 6.897
+MFlops: : 3087
+L1 DCM: : 972160569
+L2 DCM: : 811417721
+For size 2600: 
+Elapsed time: : 11.864
+MFlops: : 2962
+L1 DCM: : 1712843921
+L2 DCM: : 1659668738
+For size 3000: 
+Elapsed time: : 19.568
+MFlops: : 2759
+L1 DCM: : 2657496437
+L2 DCM: : 2803478882
+For size 600: 
+Elapsed time: : 0.000
+MFlops: : 0
+L1 DCM: : 670
+L2 DCM: : 2809
+For size 1000: 
+Elapsed time: : 0.003
+MFlops: : 0
+L1 DCM: : 659
+L2 DCM: : 2689
+For size 1400: 
+Elapsed time: : 0.005
+MFlops: : 0
+L1 DCM: : 686
+L2 DCM: : 2772
+For size 1800: 
+Elapsed time: : 0.001
+MFlops: : 0
+L1 DCM: : 676
+L2 DCM: : 2809
+For size 2200: 
+Elapsed time: : 0.003
+MFlops: : 0
+L1 DCM: : 755
+L2 DCM: : 3568
+For size 2600: 
+Elapsed time: : 0.009
+MFlops: : 0
+L1 DCM: : 672
+L2 DCM: : 2805
+For size 3000: 
+Elapsed time: : 0.004
+MFlops: : 0
+L1 DCM: : 656
+L2 DCM: : 2631
+For size 4096: 
+Elapsed time: : 0.009
+MFlops: : 0
+L1 DCM: : 881
+L2 DCM: : 3827
+For size 6144: 
+Elapsed time: : 0.003
+MFlops: : 0
+L1 DCM: : 773
+L2 DCM: : 3012
+For size 8192: 
+Elapsed time: : 0.006
+MFlops: : 0
+L1 DCM: : 674
+L2 DCM: : 2853
+For size 10240: 
+Elapsed time: : 0.003
+MFlops: : 0
+L1 DCM: : 673
+L2 DCM: : 2723
