@@ -441,7 +441,7 @@ int main (int argc, char *argv[])
 {
 	//clearFile("results_c++.txt");
     //clearFile("results_cpp.txt");
-	int attempts = 10;
+	//int attempts = 10;
 
 	char c;
 	int lin, col, blockSize;
@@ -503,25 +503,19 @@ int main (int argc, char *argv[])
 
 		switch (op) {
 			case 1: 
-                for (int i = 0; i < attempts; i++) {
-                    sum += OnMult(chosenSize, chosenSize);
-                }
-                writeToFile(sum / attempts, "Multiplication average time: ", "results_cpp.txt");
+                sum = OnMult(chosenSize, chosenSize);
+                writeToFile(sum, "Multiplication time: ", "results_cpp.txt");
 				break;
 			case 2:
-                for (int i = 0; i < attempts; i++) {
-                    sum += OnMultLine(chosenSize, chosenSize);
-                }
-                writeToFile(sum / attempts, "Line Multiplication average time: ", "results_cpp.txt");
+                sum = OnMultLine(chosenSize, chosenSize);
+                writeToFile(sum, "Line Multiplication time: ", "results_cpp.txt");
 				break;
 			case 3:
                 int blockSize;
                 cout << "Enter block size: " << endl;
                 cin >> blockSize;
-                for (int i = 0; i < attempts; i++) {
-                    sum += OnMultBlock(chosenSize, chosenSize, blockSize);
-                }
-                writeToFile(sum / attempts, "Block Multiplication average time: ", "results_cpp.txt");
+                sum = OnMultBlock(chosenSize, chosenSize, blockSize);
+                writeToFile(sum, "Block Multiplication time: ", "results_cpp.txt");
 				break;
             case 4: 
                 OnMultParallel(chosenSize, chosenSize);
