@@ -5,6 +5,7 @@ import java.net.*;
 import java.util.*;
 import java.util.concurrent.*;
 import chat_room.ChatRoom;
+import authentication.Authentication;
 
 public class TCPServer {
     private static final Map<String, ChatRoom> chatRooms = new ConcurrentHashMap<>();
@@ -31,10 +32,30 @@ public class TCPServer {
 
     private static void handleClient(Socket socket) {
         try (
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
-        ) {
-            out.println("Conectado ao servidor de chat. Usa comandos: join <sala>, msg <texto>, leave, exit");
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
+    ) {
+        out.println("Bem-vindo! Nome de utilizador:");
+        String username = in.readLine();
+
+        out.println("Password:");
+        String password = in.readLine();
+
+        boolean isNewUser = !Authentication.authenticate(username, password);
+
+        if (isNewUser) {
+            if (Authentication.register(username, password)) {
+                out.println("Novo utilizador registado com sucesso.");
+            } else {
+                out.println("Nome já existe com outra password. Conexão terminada.");
+                socket.close();
+                return;
+            }
+        } else {
+            out.println("Autenticado com sucesso.");
+        }
+
+        out.println("Conectado! Usa comandos: join <sala>, msg <texto>, leave, exit");
 
             ChatRoom currentRoom = null;
 
