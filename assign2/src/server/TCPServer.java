@@ -1,9 +1,10 @@
-package TCP;
+package server;
 
 import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.util.concurrent.*;
+import chat_room.ChatRoom;
 
 public class TCPServer {
     private static final Map<String, ChatRoom> chatRooms = new ConcurrentHashMap<>();
