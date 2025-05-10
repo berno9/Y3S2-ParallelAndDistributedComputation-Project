@@ -1,117 +1,77 @@
 package server;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import java.util.concurrent.*;
-import chat_room.ChatRoom;
+import ai.OllamaService;
 import authentication.Authentication;
 
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class TCPServer {
-    private static final Map<String, ChatRoom> chatRooms = new ConcurrentHashMap<>();
+    private static final int DEFAULT_PORT = 8888;
+    private static boolean ollamaAvailable = false;
 
     public static void main(String[] args) {
-        if (args.length != 1) {
-            System.out.println("Uso: java TCPServer <porta>");
-            return;
+        // Parse command line arguments
+        int port = DEFAULT_PORT;
+        if (args.length >= 1) {
+            try {
+                port = Integer.parseInt(args[0]);
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid port number. Using default port " + DEFAULT_PORT);
+            }
         }
 
-        int port = Integer.parseInt(args[0]);
-
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Servidor de chat a correr na porta " + port);
-
-            while (true) {
-                Socket clientSocket = serverSocket.accept();
-                new Thread(() -> handleClient(clientSocket)).start();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private static void handleClient(Socket socket) {
-        try (
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
-    ) {
-        out.println("Bem-vindo! Nome de utilizador:");
-        String username = in.readLine();
-
-        out.println("Password:");
-        String password = in.readLine();
-
-        boolean isNewUser = !Authentication.authenticate(username, password);
-
-        if (isNewUser) {
-            if (Authentication.register(username, password)) {
-                out.println("Novo utilizador registado com sucesso.");
-            } else {
-                out.println("Nome já existe com outra password. Conexão terminada.");
-                socket.close();
-                return;
-            }
+        // Check if Ollama is available
+        ollamaAvailable = OllamaService.getInstance().isAvailable();
+        if (ollamaAvailable) {
+            System.out.println("Ollama LLM service is available. AI rooms enabled.");
         } else {
-            out.println("Autenticado com sucesso.");
+            System.out.println("Ollama LLM service is not available. AI rooms will be disabled.");
         }
+        
+        // Load or create default users
+        createDefaultUsers();
 
-        out.println("Conectado! Usa comandos: join <sala>, msg <texto>, leave, exit");
-
-            ChatRoom currentRoom = null;
-
-            String input;
-            while ((input = in.readLine()) != null) {
-                String[] parts = input.trim().split(" ", 2);
-                String command = parts[0];
-
-                switch (command) {
-                    case "join":
-                        if (parts.length < 2) {
-                            out.println("Uso: join <nome_sala>");
-                            break;
-                        }
-                        String roomName = parts[1];
-                        currentRoom = chatRooms.computeIfAbsent(roomName, ChatRoom::new);
-                        currentRoom.addParticipant(out);
-                        currentRoom.broadcast("[Servidor] Um utilizador entrou na sala: " + roomName);
-                        break;
-
-                    case "msg":
-                        if (currentRoom == null) {
-                            out.println("Não estás em nenhuma sala. Usa 'join <sala>' primeiro.");
-                        } else {
-                            String message = parts.length > 1 ? parts[1] : "";
-                            currentRoom.broadcast("Utilizador: " + message);
-                        }
-                        break;
-
-                    case "leave":
-                        if (currentRoom != null) {
-                            currentRoom.removeParticipant(out);
-                            currentRoom.broadcast("[Servidor] Um utilizador saiu da sala.");
-                            currentRoom = null;
-                        } else {
-                            out.println("Não estás em nenhuma sala.");
-                        }
-                        break;
-
-                    case "exit":
-                        if (currentRoom != null) {
-                            currentRoom.removeParticipant(out);
-                            currentRoom.broadcast("[Servidor] Um utilizador saiu.");
-                        }
-                        out.println("Adeus!");
-                        socket.close();
-                        return;
-
-                    default:
-                        out.println("Comando desconhecido.");
-                        break;
+        // Create server socket
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("Chat server running on port " + port);
+            
+            // Accept client connections
+            while (true) {
+                try {
+                    Socket clientSocket = serverSocket.accept();
+                    System.out.println("New connection from: " + clientSocket.getInetAddress());
+                    
+                    // Create and start client handler using virtual threads
+                    ClientHandler handler = new ClientHandler(clientSocket);
+                    handler.start();
+                } catch (IOException e) {
+                    System.err.println("Error accepting client connection: " + e.getMessage());
                 }
             }
-
         } catch (IOException e) {
-            System.out.println("Erro ao comunicar com cliente: " + e.getMessage());
+            System.err.println("Could not listen on port " + port);
+            System.err.println(e.getMessage());
         }
+    }
+    
+    /**
+     * Create default users for testing
+     */
+    private static void createDefaultUsers() {
+        // Register some test users if they don't exist
+        Authentication.register("alice", "password1");
+        Authentication.register("bob", "password2");
+        Authentication.register("charlie", "password3");
+        System.out.println("Default users registered: alice, bob, charlie");
+    }
+    
+    /**
+     * Check if Ollama service is available
+     */
+    public static boolean isOllamaAvailable() {
+        return ollamaAvailable;
     }
 }
