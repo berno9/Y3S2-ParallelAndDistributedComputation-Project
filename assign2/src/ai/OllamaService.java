@@ -88,7 +88,6 @@ public class OllamaService {
         Matcher matcher = pattern.matcher(jsonResponse);
 
         StringBuilder responseBuilder = new StringBuilder();
-        StringBuilder normal = new StringBuilder();
 
         while (matcher.find()) {
             String raw = matcher.group(1);
@@ -97,19 +96,16 @@ public class OllamaService {
             String unescaped = raw
                     .replace("\\\\", "\\")
                     .replace("\\\"", "\"")
-                    .replace("\\n", "")
+                    .replace("\\n", "")  // fix this later
                     .replace("\\r", "\r")
                     .replace("\\t", "\t")
                     .replace("\\f", "\f")
                     .replace("\\b", "\b");
 
             responseBuilder.append(unescaped);
-            normal.append(raw);
         }
 
         if (!responseBuilder.isEmpty()) {
-            System.out.println("Unescaped Response: " + normal.toString());
-            System.out.println("Response: " + responseBuilder.toString());
             return responseBuilder.toString();
         }
 
