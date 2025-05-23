@@ -1,10 +1,10 @@
 package client;
 
 import common.Protocol;
+import security.SSLContextManager;
 
+import javax.net.ssl.SSLSocket;
 import java.io.*;
-import java.net.*;
-import java.util.Arrays;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -22,7 +22,7 @@ public class TCPClient {
 
     public static void main(String[] args) {
         if (args.length < 2) {
-            System.out.println("Usage: java TCPClient <server-address> <port>");
+            System.out.println("Usage: java SecureTCPClient <server-address> <port>");
             return;
         }
 
@@ -45,10 +45,13 @@ public class TCPClient {
     }
 
     /**
-     * Start the client
+     * Start the secure client
      */
     public void start() {
         try {
+            // Initialize SSL context for client
+            SSLContextManager.initializeClient();
+
             if (!authenticate()) {
                 System.out.println("Authentication failed. Exiting.");
                 return;
@@ -56,6 +59,7 @@ public class TCPClient {
 
             // Start main client loop
             runClientLoop();
+
             // Wait for the client to exit
             while (running.get()) {
                 try {
@@ -65,17 +69,18 @@ public class TCPClient {
                     break;
                 }
             }
-        } catch (IOException e) {
-            System.err.println("Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error starting secure client: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     /**
-     * Authenticate with the server
+     * Authenticate with the server over SSL
      */
-    private boolean authenticate() throws IOException {
+    private boolean authenticate() throws Exception {
         Scanner scanner = inputScanner;
-        System.out.println("Welcome to the Chat System!");
+        System.out.println("Welcome to the Secure Chat System!");
         System.out.println("1. Login");
         System.out.println("2. Register");
         System.out.print("Choose an option (1/2): ");
@@ -93,18 +98,23 @@ public class TCPClient {
     }
 
     /**
-     * Login to the server
+     * Login to the server via SSL
      */
-    private boolean login(Scanner scanner) throws IOException {
+    private boolean login(Scanner scanner) throws Exception {
         System.out.print("Username: ");
         username = scanner.nextLine();
 
         System.out.print("Password: ");
         String password = scanner.nextLine();
 
-        Socket socket = new Socket(serverAddress, serverPort);
-        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        SSLSocket sslSocket = SSLContextManager.createClientSocket(serverAddress, serverPort);
+        PrintWriter out = new PrintWriter(sslSocket.getOutputStream(), true);
+        BufferedReader in = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+
+        System.out.println("Establishing secure connection...");
+
+        // Print SSL connection info
+        SSLContextManager.printSSLSessionInfo(sslSocket);
 
         // Send login command
         out.println(Protocol.formatClientMessage(Protocol.CMD_LOGIN, username, password));
@@ -115,29 +125,34 @@ public class TCPClient {
 
         if (parts.length > 0 && Protocol.RESP_TOKEN.equals(parts[0]) && parts.length > 1) {
             token = parts[1];
-            System.out.println("Login successful!");
-            socket.close();
+            System.out.println("Secure login successful!");
+            sslSocket.close();
             return true;
         } else {
             System.out.println("Login failed: " + (parts.length > 1 ? parts[1] : "Unknown error"));
-            socket.close();
+            sslSocket.close();
             return false;
         }
     }
 
     /**
-     * Register a new user
+     * Register a new user via SSL
      */
-    private boolean register(Scanner scanner) throws IOException {
+    private boolean register(Scanner scanner) throws Exception {
         System.out.print("Username: ");
         username = scanner.nextLine();
 
         System.out.print("Password: ");
         String password = scanner.nextLine();
 
-        Socket socket = new Socket(serverAddress, serverPort);
-        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        SSLSocket sslSocket = SSLContextManager.createClientSocket(serverAddress, serverPort);
+        PrintWriter out = new PrintWriter(sslSocket.getOutputStream(), true);
+        BufferedReader in = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+
+        System.out.println("Establishing secure connection...");
+
+        // Print SSL connection info
+        SSLContextManager.printSSLSessionInfo(sslSocket);
 
         // Send register command
         out.println(Protocol.formatClientMessage(Protocol.CMD_REGISTER, username, password));
@@ -148,32 +163,35 @@ public class TCPClient {
 
         if (parts.length > 0 && Protocol.RESP_TOKEN.equals(parts[0]) && parts.length > 1) {
             token = parts[1];
-            System.out.println("Registration successful!");
-            socket.close();
+            System.out.println("Secure registration successful!");
+            sslSocket.close();
             return true;
         } else {
             System.out.println("Registration failed: " + (parts.length > 1 ? parts[1] : "Unknown error"));
-            socket.close();
+            sslSocket.close();
             return false;
         }
     }
 
     /**
-     * Main client loop
+     * Main client loop with SSL reconnection
      */
     private void runClientLoop() {
         Thread clientThread = new Thread(() -> {
             int reconnectAttempts = 0;
 
             while (running.get()) {
-                try (
-                        Socket socket = new Socket(serverAddress, serverPort);
-                        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-                        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                        Scanner scanner = inputScanner
-                ) {
+                SSLSocket sslSocket = null;
+                try {
+                    sslSocket = SSLContextManager.createClientSocket(serverAddress, serverPort);
+                    PrintWriter out = new PrintWriter(sslSocket.getOutputStream(), true);
+                    BufferedReader in = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+                    Scanner scanner = inputScanner;
+
                     // Reset reconnect counter on successful connection
                     reconnectAttempts = 0;
+
+                    System.out.println("Establishing secure connection...");
 
                     // Reconnect with token
                     out.println(Protocol.formatClientMessage(Protocol.CMD_RECONNECT, token));
@@ -182,15 +200,21 @@ public class TCPClient {
                     String response = in.readLine();
                     String[] parts = Protocol.parseMessage(response);
                     if (parts.length == 0 || !Protocol.RESP_OK.equals(parts[0])) {
-                        System.out.println("Reconnection failed: " + (parts.length > 1 ? parts[1] : "Unknown error"));
+                        System.out.println("Secure reconnection failed: " + (parts.length > 1 ? parts[1] : "Unknown error"));
                         running.set(false);
                         return;
                     }
 
-                    System.out.println("Connected to the server!");
+                    System.out.println("Securely connected to the server!");
+                    System.out.println("Connection is encrypted with SSL/TLS");
+
+                    // Print SSL session info
+                    SSLContextManager.printSSLSessionInfo(sslSocket);
+
                     printHelp();
 
                     // Start thread to receive messages from server
+                    SSLSocket finalSslSocket = sslSocket;
                     Thread receiverThread = Thread.startVirtualThread(() -> {
                         try {
                             String serverMessage;
@@ -199,7 +223,7 @@ public class TCPClient {
                             }
                         } catch (IOException e) {
                             if (running.get()) {
-                                System.out.println("\nConnection to server lost. Attempting to reconnect...");
+                                System.out.println("\nSecure connection to server lost. Attempting to reconnect...");
                             }
                         }
                     });
@@ -215,15 +239,15 @@ public class TCPClient {
                     // Wait for receiver thread to finish
                     receiverThread.join();
 
-                } catch (IOException e) {
+                } catch (Exception e) {
                     if (running.get()) {
                         reconnectAttempts++;
                         if (reconnectAttempts > MAX_RECONNECT_ATTEMPTS) {
-                            System.out.println("Failed to reconnect after " + MAX_RECONNECT_ATTEMPTS + " attempts. Exiting.");
+                            System.out.println("Failed to establish secure connection after " + MAX_RECONNECT_ATTEMPTS + " attempts. Exiting.");
                             running.set(false);
                         } else {
-                            System.out.println("Connection error: " + e.getMessage());
-                            System.out.println("Attempting to reconnect in " + (RECONNECT_DELAY_MS / 1000) + " seconds... (Attempt " + reconnectAttempts + "/" + MAX_RECONNECT_ATTEMPTS + ")");
+                            System.out.println("Secure connection error: " + e.getMessage());
+                            System.out.println("Attempting to reconnect securely in " + (RECONNECT_DELAY_MS / 1000) + " seconds... (Attempt " + reconnectAttempts + "/" + MAX_RECONNECT_ATTEMPTS + ")");
                             try {
                                 Thread.sleep(RECONNECT_DELAY_MS);
                             } catch (InterruptedException ie) {
@@ -231,8 +255,14 @@ public class TCPClient {
                             }
                         }
                     }
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+                } finally {
+                    if (sslSocket != null && !sslSocket.isClosed()) {
+                        try {
+                            sslSocket.close();
+                        } catch (IOException e) {
+                            System.err.println("Error closing SSL socket: " + e.getMessage());
+                        }
+                    }
                 }
             }
         });
@@ -372,7 +402,8 @@ public class TCPClient {
      * Print help message
      */
     private void printHelp() {
-        System.out.println("\nAvailable commands:");
+        System.out.println("\n🔒 Secure Chat Client - All communications are encrypted with SSL/TLS");
+        System.out.println("Available commands:");
         System.out.println("/join <room-name> - Join a chat room");
         System.out.println("/create_ai <room-name> <prompt> - Create an AI room with a prompt");
         System.out.println("/leave - Leave the current room");

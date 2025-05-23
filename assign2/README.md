@@ -17,7 +17,7 @@ This is a Java-based distributed chat system with fault tolerance, virtual threa
 
 ## Installation
 
-1. Clone this repository
+1. Clone this repository (just assign2)
 2. Compile the project:
 ```
 javac -d out src/**/*.java
@@ -25,13 +25,42 @@ javac -d out src/**/*.java
 
 ```out/``` is the directory for compiled Java classes.
 
+## Generate SSL Certificate
+
+Before running the secure server, you need to generate an SSL certificate. Use the following command:
+
+```
+keytool -genkeypair -alias chatserver -keyalg RSA -keysize 2048 \
+        -validity 365 -keystore server.jks \
+        -storepass chatserver123 -keypass chatserver123 \
+        -dname "CN=localhost, OU=ChatServer, O=YourOrg, L=YourCity, ST=YourState, C=US"
+```
+
+This creates a server.jks keystore file with:
+
+1. Alias: chatserver
+2. Password: chatserver123
+3. Validity: 365 days
+4. Common Name: localhost (for local testing)
+
 ## Running the Server
 
-Start the server by specifying a port number:
+Start the server with:
 
 ```
-java -cp out server.TCPServer 8888
+java -cp out server.TCPServer
 ```
+
+This starts a server with the default parameters, which are the port (8888), the keystore path ("server.jks") 
+and the keystore password ("chatserver123"). You can also specify them in these ways:
+
+```
+java server.SecureTCPServer 9999
+
+java server.SecureTCPServer 8888 /path/to/my-keystore.jks mypass
+```
+
+You may want to look for SSL session information in the console output.
 
 By default, the server creates test users:
 - Username: `alice`, Password: `password1`
@@ -77,6 +106,7 @@ The server will automatically detect if Ollama is available and enable AI rooms.
 - `server/` - Server implementation
 - `common/` - Shared protocol and utilities
 - `ai/` - AI service integration with Ollama
+- `security/` - SSL Contexts management and Certificate generation
 
 ## Implementation Details
 
@@ -93,3 +123,29 @@ The system uses token-based authentication for resuming sessions after connectio
 ### AI Chat Rooms
 
 AI chat rooms connect to a local Ollama LLM instance and provide AI-generated responses to messages. The entire conversation context is sent to the model with each message, allowing for contextual responses.
+
+### Security Features
+
+#### Strong Encryption
+
+1. Only TLS 1.2 and TLS 1.3 protocols enabled
+2. Weak cipher suites filtered out (no NULL, EXPORT, DES, MD5, RC4, etc.)
+3. 2048-bit RSA keys
+
+#### Secure Configuration
+
+1. Server socket configured with secure protocols and cipher suites
+2. Client socket configured with matching security settings
+3. SSL handshake validation
+
+#### Development vs Production
+
+1. Development: Uses trust-all certificate manager for self-signed certificates
+2. Production: Should use proper certificate validation
+
+#### Connection Security
+
+1. All authentication (login/register) encrypted
+2. All chat messages encrypted
+3. Token exchange encrypted
+4. Room operations encrypted
