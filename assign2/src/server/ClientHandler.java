@@ -5,18 +5,23 @@ import authentication.Authentication;
 import authentication.TokenManager;
 import chat_room.ChatRoom;
 import common.Protocol;
+import security.SSLContextManager;
 
+import javax.net.ssl.SSLSocket;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.net.Socket;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Secure client handler using SSL/TLS sockets
+ * This is essentially the same as ClientHandler but with SSL socket support
+ */
 public class ClientHandler {
-    private final Socket socket;
+    private final SSLSocket sslSocket;
     private PrintWriter out;
     private BufferedReader in;
     private String username;
@@ -25,13 +30,16 @@ public class ClientHandler {
     private final ReentrantLock roomLock = new ReentrantLock();
     private boolean connected = true;
 
-    public ClientHandler(Socket socket) {
-        this.socket = socket;
+    public ClientHandler(SSLSocket sslSocket) {
+        this.sslSocket = sslSocket;
         try {
-            this.out = new PrintWriter(socket.getOutputStream(), true);
-            this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            this.out = new PrintWriter(sslSocket.getOutputStream(), true);
+            this.in = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+
+            // Print SSL session info for debugging
+            SSLContextManager.printSSLSessionInfo(sslSocket);
         } catch (IOException e) {
-            System.err.println("Error creating client handler: " + e.getMessage());
+            System.err.println("Error creating secure client handler: " + e.getMessage());
             connected = false;
         }
     }
@@ -48,6 +56,10 @@ public class ClientHandler {
      */
     private void handleClient() {
         try {
+            // Start SSL handshake
+            sslSocket.startHandshake();
+            System.out.println("SSL handshake completed for client: " + sslSocket.getInetAddress());
+
             // Initial authentication
             if (!authenticate()) {
                 closeConnection();
@@ -60,7 +72,7 @@ public class ClientHandler {
                 processMessage(inputLine);
             }
         } catch (IOException e) {
-            System.err.println("Error handling client: " + e.getMessage());
+            System.err.println("Error handling secure client: " + e.getMessage());
         } finally {
             handleDisconnect();
         }
@@ -76,7 +88,7 @@ public class ClientHandler {
         }
 
         String command = parts[0];
-        
+
         try {
             switch (command) {
                 case Protocol.CMD_JOIN_ROOM:
@@ -86,7 +98,7 @@ public class ClientHandler {
                     }
                     joinRoom(parts[1]);
                     break;
-                    
+
                 case Protocol.CMD_CREATE_AI_ROOM:
                     if (parts.length < 3) {
                         sendError("Room name and prompt required");
@@ -94,11 +106,11 @@ public class ClientHandler {
                     }
                     createAiRoom(parts[1], parts[2]);
                     break;
-                    
+
                 case Protocol.CMD_LEAVE_ROOM:
                     leaveRoom();
                     break;
-                    
+
                 case Protocol.CMD_MESSAGE:
                     if (parts.length < 2) {
                         sendError("Message text required");
@@ -106,16 +118,16 @@ public class ClientHandler {
                     }
                     sendRoomMessage(parts[1]);
                     break;
-                    
+
                 case Protocol.CMD_LIST_ROOMS:
                     listRooms();
                     break;
-                    
+
                 case Protocol.CMD_EXIT:
                     sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Goodbye!"));
                     closeConnection();
                     break;
-                    
+
                 default:
                     sendError("Unknown command: " + command);
                     break;
@@ -144,13 +156,13 @@ public class ClientHandler {
         switch (parts[0]) {
             case Protocol.CMD_LOGIN:
                 return handleLogin(parts);
-                
+
             case Protocol.CMD_REGISTER:
                 return handleRegistration(parts);
-                
+
             case Protocol.CMD_RECONNECT:
                 return handleReconnect(parts);
-                
+
             default:
                 sendError("Unknown authentication command");
                 return false;
@@ -173,6 +185,7 @@ public class ClientHandler {
             this.username = username;
             this.token = TokenManager.generateToken(username);
             sendMessage(Protocol.formatServerResponse(Protocol.RESP_TOKEN, token));
+            System.out.println("User " + username + " authenticated via secure connection");
             return true;
         } else {
             sendError("Invalid username or password");
@@ -196,6 +209,7 @@ public class ClientHandler {
             this.username = username;
             this.token = TokenManager.generateToken(username);
             sendMessage(Protocol.formatServerResponse(Protocol.RESP_TOKEN, token));
+            System.out.println("User " + username + " registered via secure connection");
             return true;
         } else {
             sendError("Username already exists");
@@ -218,7 +232,7 @@ public class ClientHandler {
         if (username != null) {
             this.username = username;
             this.token = token;
-            
+
             // Re-join previous room if any
             ChatRoom previousRoom = ChatRoomManager.getUserRoom(username);
             if (previousRoom != null) {
@@ -230,8 +244,9 @@ public class ClientHandler {
                     roomLock.unlock();
                 }
             }
-            
-            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Reconnected as " + username));
+
+            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Securely reconnected as " + username));
+            System.out.println("User " + username + " reconnected via secure connection");
             return true;
         } else {
             sendError("Invalid or expired token");
@@ -245,7 +260,7 @@ public class ClientHandler {
     private void joinRoom(String roomName) {
         // Leave current room if any
         leaveRoom();
-        
+
         // Join new room
         roomLock.lock();
         try {
@@ -268,10 +283,10 @@ public class ClientHandler {
             sendError("AI service is not available");
             return;
         }
-        
+
         // Leave current room if any
         leaveRoom();
-        
+
         // Create and join AI room
         roomLock.lock();
         try {
@@ -312,19 +327,19 @@ public class ClientHandler {
                 sendError("Not in any room");
                 return;
             }
-            
+
             // Send user message to room
             currentRoom.broadcast(username, message);
-            
+
             // If this is an AI room, send message to AI
             if (currentRoom.isAiRoom()) {
                 // Get AI context (includes prompt and chat history)
                 String context = currentRoom.getAiContext();
-                
+
                 // Send to Ollama asynchronously
                 CompletableFuture<String> responseFuture = OllamaService.getInstance()
                         .generateResponse(context);
-                
+
                 // Handle response when it arrives
                 responseFuture.thenAccept(aiResponse -> {
                     roomLock.lock();
@@ -349,7 +364,7 @@ public class ClientHandler {
     private void listRooms() {
         Collection<ChatRoom> rooms = ChatRoomManager.getAllRooms();
         StringBuilder roomList = new StringBuilder();
-        
+
         for (ChatRoom room : rooms) {
             roomList.append(room.getName())
                     .append(" (")
@@ -358,14 +373,14 @@ public class ClientHandler {
                     .append(room.isAiRoom() ? " [AI]" : "")
                     .append(",");
         }
-        
+
         if (roomList.length() > 0) {
             roomList.setLength(roomList.length() - 1); // Remove trailing comma
         }
-        
+
         sendMessage(Protocol.formatServerResponse(
-            Protocol.RESP_ROOM_LIST,
-            roomList.toString()
+                Protocol.RESP_ROOM_LIST,
+                roomList.toString()
         ));
     }
 
@@ -391,11 +406,11 @@ public class ClientHandler {
     private void closeConnection() {
         connected = false;
         try {
-            if (socket != null && !socket.isClosed()) {
-                socket.close();
+            if (sslSocket != null && !sslSocket.isClosed()) {
+                sslSocket.close();
             }
         } catch (IOException e) {
-            System.err.println("Error closing socket: " + e.getMessage());
+            System.err.println("Error closing SSL socket: " + e.getMessage());
         }
     }
 
@@ -414,8 +429,9 @@ public class ClientHandler {
         } finally {
             roomLock.unlock();
         }
-        
+
         closeConnection();
+        System.out.println("Secure client disconnected: " + (username != null ? username : "unknown"));
     }
 
     /**
