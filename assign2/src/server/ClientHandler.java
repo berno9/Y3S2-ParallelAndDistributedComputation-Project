@@ -233,6 +233,10 @@ public class ClientHandler {
             this.username = username;
             this.token = token;
 
+            // Send OK response FIRST before re-joining room
+            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Securely reconnected as " + username));
+            System.out.println("User " + username + " reconnected via secure connection");
+
             // Re-join previous room if any
             ChatRoom previousRoom = ChatRoomManager.getUserRoom(username);
             if (previousRoom != null) {
@@ -244,9 +248,6 @@ public class ClientHandler {
                     roomLock.unlock();
                 }
             }
-
-            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Securely reconnected as " + username));
-            System.out.println("User " + username + " reconnected via secure connection");
             return true;
         } else {
             sendError("Invalid or expired token");
