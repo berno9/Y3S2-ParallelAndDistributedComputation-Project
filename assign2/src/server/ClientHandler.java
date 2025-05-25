@@ -233,6 +233,10 @@ public class ClientHandler {
             this.username = username;
             this.token = token;
 
+            // Send OK response FIRST before re-joining room
+            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Securely reconnected as " + username));
+            System.out.println("User " + username + " reconnected via secure connection");
+
             // Re-join previous room if any
             ChatRoom previousRoom = ChatRoomManager.getUserRoom(username);
             if (previousRoom != null) {
@@ -244,9 +248,6 @@ public class ClientHandler {
                     roomLock.unlock();
                 }
             }
-
-            sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Securely reconnected as " + username));
-            System.out.println("User " + username + " reconnected via secure connection");
             return true;
         } else {
             sendError("Invalid or expired token");
@@ -294,6 +295,7 @@ public class ClientHandler {
             room.addParticipant(username, this);
             this.currentRoom = room;
             ChatRoomManager.setUserRoom(username, room);
+            sendRoomMessage(prompt); // send first prompt to the room (the AI)
             sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Created and joined AI room: " + roomName));
         } finally {
             roomLock.unlock();
