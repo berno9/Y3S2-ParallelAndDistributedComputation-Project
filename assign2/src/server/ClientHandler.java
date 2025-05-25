@@ -295,6 +295,7 @@ public class ClientHandler {
             room.addParticipant(username, this);
             this.currentRoom = room;
             ChatRoomManager.setUserRoom(username, room);
+            sendRoomMessage(prompt); // send first prompt to the room (the AI)
             sendMessage(Protocol.formatServerResponse(Protocol.RESP_OK, "Created and joined AI room: " + roomName));
         } finally {
             roomLock.unlock();

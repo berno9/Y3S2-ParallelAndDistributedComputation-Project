@@ -186,7 +186,6 @@ public class TCPClient {
                     sslSocket = SSLContextManager.createClientSocket(serverAddress, serverPort);
                     PrintWriter out = new PrintWriter(sslSocket.getOutputStream(), true);
                     BufferedReader in = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-                    Scanner scanner = inputScanner;
 
                     // Reset reconnect counter on successful connection
                     reconnectAttempts = 0;
@@ -213,6 +212,9 @@ public class TCPClient {
 
                     printHelp();
 
+                    // Use a flag to coordinate between receiver thread and input loop
+                    AtomicBoolean connectionActive = new AtomicBoolean(true);
+
                     // Start thread to receive messages from server
                     SSLSocket finalSslSocket = sslSocket;
                     Thread receiverThread = Thread.startVirtualThread(() -> {
@@ -222,6 +224,7 @@ public class TCPClient {
                                 processServerMessage(serverMessage);
                             }
                         } catch (IOException e) {
+                            connectionActive.set(false);
                             if (running.get()) {
                                 System.out.println("\nSecure connection to server lost. Attempting to reconnect...");
                             }
@@ -229,8 +232,8 @@ public class TCPClient {
                     });
 
                     // Main input loop
-                    while (running.get()) {
-                        String userInput = scanner.nextLine();
+                    while (running.get() && connectionActive.get()) {
+                        String userInput = inputScanner.nextLine();
                         if (!processUserInput(userInput, out)) {
                             break;
                         }
