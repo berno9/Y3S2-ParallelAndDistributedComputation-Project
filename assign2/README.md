@@ -1,6 +1,6 @@
 # Distributed Chat System
 
-This is a Java-based distributed chat system with fault tolerance, virtual threads, and AI-assisted chat rooms.
+This is a Java-based distributed chat system with SSL connections, fault tolerance, virtual threads, and AI-assisted chat rooms.
 
 ## Features
 

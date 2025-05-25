@@ -31,7 +31,7 @@ public class SSLContextManager {
 
                     public void checkServerTrusted(X509Certificate[] certs, String authType) {
                         // Accept all server certificates (for development)
-                        // In production, you should implement proper certificate validation
+                        // In production, proper certificate validation should be implemented
                     }
                 }
         };
